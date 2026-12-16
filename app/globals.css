@@ -1,0 +1,129 @@
+@import '@ui-sdk/core/layer.css';
+@import 'tailwindcss';
+@import './theme.css';
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-signal: var(--signal);
+  --color-success: var(--success);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  /*
+   * The longest words of a title are about seven times as wide as its font
+   * size. With large browser text, this keeps them whole in a narrow window,
+   * or in a narrow column that is a `@container`.
+   */
+  --text-2xl: min(1.5rem, 12cqi);
+  --text-3xl: min(1.875rem, 12cqi);
+  --text-4xl: min(2.25rem, 12cqi);
+  --text-5xl: min(3rem, 12cqi);
+  --text-6xl: min(3.75rem, 12cqi);
+  --text-7xl: min(4.5rem, 12cqi);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    /*
+     * Where the site header sticks. Large text wraps it to two rows, which is
+     * too much of a small window to keep, so then it scrolls away: the sum is
+     * zero from the width that fits one row, and far above the page below it.
+     */
+    --header-top: min(0px, (100vw - 20rem) * 999);
+    scroll-behavior: smooth;
+    scroll-padding-top: max(1rem, 5rem + var(--header-top));
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* From here the site name is beside the logo. */
+  @media (width >= 40rem) {
+    html {
+      --header-top: min(0px, (100vw - 32rem) * 999);
+    }
+  }
+
+  @media (width >= 48rem) {
+    html {
+      --header-top: min(0px, (100vw - 42rem) * 999);
+    }
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    /* With large browser text, a long word can be wider than a phone. */
+    overflow-wrap: anywhere;
+  }
+
+  /* These rem follow the browser's own text size: a phone at normal size is
+     over 20rem wide, and under 16rem when its text is much larger. */
+  @media (width < 16rem) {
+    body {
+      hyphens: auto;
+    }
+  }
+
+  /* Here it would split words to even out the columns. */
+  table {
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

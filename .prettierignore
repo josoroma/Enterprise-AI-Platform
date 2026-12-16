@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+package-lock.json
+skills-lock.json
+next-env.d.ts
+docs/design/design-common.md
+.claude/skills/humanizer
+.claude/skills/ui-sdk

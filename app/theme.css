@@ -1,0 +1,104 @@
+/*
+ * Luma tokens, with the exact values of docs/design/design-common.md.
+ *
+ * This file is the one place that connects the theme to the color scheme. The
+ * design document switches on a `.dark` class and UI SDK writes the reader's
+ * choice to `data-color-scheme` on <html>, so every token holds both values in
+ * light-dark() and that attribute picks one. `system` is resolved by the
+ * browser, which is why the first paint is right before any script runs.
+ *
+ * lib/design/theme.test.ts compares these values with the design document.
+ */
+:root,
+[data-color-scheme='system'] {
+  color-scheme: light dark;
+}
+
+[data-color-scheme='light'] {
+  color-scheme: light;
+}
+
+[data-color-scheme='dark'] {
+  color-scheme: dark;
+}
+
+/*
+ * A contrast theme sets the page colors, but text inside an SVG keeps its
+ * token. The tokens follow the theme here, or a saved choice of the opposite
+ * scheme would draw dark text on a dark page.
+ */
+@media (forced-colors: active) {
+  :root,
+  [data-color-scheme] {
+    color-scheme: light dark;
+  }
+}
+
+/* The `dark:` variant, for the few styles a token cannot express. */
+@custom-variant dark {
+  &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-color-scheme='system'], [data-color-scheme='system'] *) {
+      @slot;
+    }
+  }
+}
+
+:root,
+[data-color-scheme] {
+  --background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  --foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --card: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+  --card-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --popover: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+  --popover-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --primary: light-dark(oklch(0.488 0.243 264.376), oklch(0.424 0.199 265.638));
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: light-dark(
+    oklch(0.967 0.001 286.375),
+    oklch(0.274 0.006 286.033)
+  );
+  --secondary-foreground: light-dark(
+    oklch(0.21 0.006 285.885),
+    oklch(0.985 0 0)
+  );
+  --muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
+  --accent: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --accent-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
+  --destructive: light-dark(
+    oklch(0.577 0.245 27.325),
+    oklch(0.704 0.191 22.216)
+  );
+  --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+  --input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
+  --ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
+  --chart-1: oklch(0.845 0.143 164.978);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.596 0.145 163.225);
+  --chart-4: oklch(0.508 0.118 165.612);
+  --chart-5: oklch(0.432 0.095 166.913);
+  --radius: 0.625rem;
+  --sidebar: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+  --sidebar-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --sidebar-primary: light-dark(
+    oklch(0.546 0.245 262.881),
+    oklch(0.623 0.214 259.815)
+  );
+  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
+  --sidebar-accent: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --sidebar-accent-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
+  --sidebar-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+  --sidebar-ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
+
+  /*
+   * Aliases for uses where the token of the same name misses WCAG AA. They
+   * point at other Luma tokens and add no color of their own.
+   * signal: links, focus rings, progress and lab marks.
+   * success: right answers.
+   */
+  --signal: light-dark(oklch(0.488 0.243 264.376), oklch(0.623 0.214 259.815));
+  --success: light-dark(oklch(0.508 0.118 165.612), oklch(0.696 0.17 162.48));
+}
