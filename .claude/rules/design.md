@@ -41,7 +41,7 @@ On a tint such as `bg-signal/10`, body text is `foreground`. Right and wrong alw
 
 `components/layout/josoroma-logo.tsx` holds the artwork as given, with its own colors. It appears once per page, in the header or at the top of the 404 page, because its `title` and `desc` ids are fixed. Do not recolor, crop or animate it. The one exception is `app/icon.svg`, the J of the logo in its own color, because the full wordmark cannot be read at icon size.
 
-No AWS logos, icons or badges anywhere, and nothing that imitates the look of AWS sites.
+No logos, icons or badges of the companies a course talks about, and nothing that imitates the look of their sites.
 
 ## UI SDK
 

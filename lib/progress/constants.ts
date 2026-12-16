@@ -3,7 +3,7 @@ import type { ExamProgress, LessonProgress } from '@/lib/progress/schema'
 export const PROGRESS_KEY = 'enterprise-ai-platform:progress'
 
 /** Raise this when the saved shape changes, and teach `migrateProgress` how. */
-export const PROGRESS_VERSION = 2
+export const PROGRESS_VERSION = 3
 
 /** This course's own bar for marking a lesson done. It is not the exam's. */
 export const QUIZ_PASS_SCORE = 0.8

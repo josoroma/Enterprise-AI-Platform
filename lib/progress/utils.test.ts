@@ -86,6 +86,7 @@ describe('parseProgress', () => {
         started: 500,
         finished: false,
         clock: 'shown',
+        feedback: 'instant',
         answers: {},
         flagged: [],
         seconds: 0,
@@ -125,7 +126,7 @@ describe('a practice exam', () => {
   const first = 1000
   const second = 2000
   const started = (history: ExamRecord[] = []): ExamProgress =>
-    startAttempt({ history }, first, 'shown')
+    startAttempt({ history }, first, { clock: 'shown', feedback: 'end' })
   const at = (seconds: number) => (attempt: ExamAttempt) => ({
     ...attempt,
     seconds,
@@ -140,12 +141,16 @@ describe('a practice exam', () => {
       seconds: 90,
     }))
     const closed = finishAttempt(before, first, result(5))
-    const { attempt } = startAttempt(closed, second, 'off')
+    const { attempt } = startAttempt(closed, second, {
+      clock: 'off',
+      feedback: 'instant',
+    })
     expect(attempt).toEqual({
       number: 2,
       started: second,
       finished: false,
       clock: 'off',
+      feedback: 'instant',
       answers: {},
       flagged: [],
       seconds: 0,
@@ -166,13 +171,18 @@ describe('a practice exam', () => {
     expect(started([record(3, 5), record(7, 5)]).attempt?.number).toBe(8)
     const closed = finishAttempt(started(), first, result(5))
     expect(
-      startAttempt({ ...closed, history: [] }, second, 'off').attempt?.number,
+      startAttempt({ ...closed, history: [] }, second, {
+        clock: 'off',
+        feedback: 'end',
+      }).attempt?.number,
     ).toBe(2)
   })
 
   it('does not start over an attempt that is open', () => {
     const open = changeAttempt(started(), first, at(80))
-    expect(startAttempt(open, second, 'off')).toBe(open)
+    expect(startAttempt(open, second, { clock: 'off', feedback: 'end' })).toBe(
+      open,
+    )
   })
 
   it('never takes back time that was used', () => {
@@ -194,7 +204,10 @@ describe('a practice exam', () => {
 
   it('tells a new attempt from an erased one with the same number', () => {
     const erased = started()
-    const open = startAttempt({ history: [] }, second, 'shown')
+    const open = startAttempt({ history: [] }, second, {
+      clock: 'shown',
+      feedback: 'end',
+    })
     expect(open.attempt?.number).toBe(erased.attempt?.number)
     expect(changeAttempt(open, first, at(1800))).toBe(open)
     expect(finishAttempt(open, first, result(0))).toBe(open)
@@ -224,7 +237,10 @@ describe('a practice exam', () => {
     expect(attempt).toEqual({ ...closed.attempt, filter: 'flagged' })
     expect(history).toBe(closed.history)
     expect(
-      startAttempt({ attempt, history }, second, 'off').attempt?.filter,
+      startAttempt({ attempt, history }, second, {
+        clock: 'off',
+        feedback: 'end',
+      }).attempt?.filter,
     ).toBeUndefined()
   })
 
@@ -242,7 +258,7 @@ describe('a practice exam', () => {
   it('keeps a short history that never loses the best attempt', () => {
     let exam: ExamProgress = { history: [] }
     for (const [index, right] of [3, 9, 1, 2, 3, 4, 5, 6, 7].entries()) {
-      exam = startAttempt(exam, index, 'shown')
+      exam = startAttempt(exam, index, { clock: 'shown', feedback: 'end' })
       exam = finishAttempt(exam, index, result(right))
     }
     expect(exam.history).toHaveLength(EXAM_HISTORY_LENGTH)

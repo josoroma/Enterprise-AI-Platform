@@ -369,7 +369,7 @@ const serverOnlyContent = rule(
 
 /** Zod schemas, and the files that say what is wrong with a lesson or a lab. */
 const CHECKS =
-  /^(?:zod|@\/lib\/content\/(?:schema|issues)|@\/lib\/labs\/(?:[^/]+\/)?(?:schema|issues))$/
+  /^(?:zod|@\/lib\/content\/(?:schema|issues)|@\/lib\/labs\/(?:settings|(?:[^/]+\/)?(?:schema|issues)))$/
 
 const checksStayOut = rule(
   'What only checks a lesson or a lab stays out of the browser bundle.',
@@ -380,7 +380,9 @@ const checksStayOut = rule(
   (context) => {
     const file = describe(context)
     if (!file.isSource || file.isTest) return {}
-    const isCheck = /\/(?:schema|issues)\.ts$/.test(file.relative)
+    const isCheck = /^lib\/labs\/settings\.ts$|\/(?:schema|issues)\.ts$/.test(
+      file.relative,
+    )
     if (isCheck || /^lib\/(?:catalog|testing)\//.test(file.relative)) return {}
     const check = (node) => {
       const source = node.source?.value

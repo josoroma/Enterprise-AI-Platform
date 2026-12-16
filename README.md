@@ -4,9 +4,14 @@ Cursos gratuitos e interactivos sobre inteligencia artificial, en español y en 
 
 **Open it: [josoroma.github.io/Enterprise-AI-Platform](https://josoroma.github.io/Enterprise-AI-Platform/)**
 
-The first course, **AI foundations**, prepares beginners for the AWS Certified AI Practitioner exam (AIF-C01). Each lesson has drawings you can handle, practice with explanations, a quiz and flashcards. Everything runs in the browser: there is no account, no server and no call to a real model. Your progress stays in your browser.
+There are two courses:
 
-This is an independent project. It is not affiliated with, sponsored by or endorsed by Amazon Web Services. AWS and the names of its services and certifications are trademarks of Amazon.com, Inc. or its affiliates. The questions are original and are not taken from the exam.
+- **AI architecture with Claude** prepares people who design or build applications for the Claude Certified Architect – Foundations exam (CCAR-F).
+- **AI foundations** prepares beginners for the AWS Certified AI Practitioner exam (AIF-C01).
+
+Each lesson has drawings you can handle, a quiz, flashcards, and questions that explain every answer as soon as you choose it. Each course ends with a practice exam. Everything runs in the browser: there is no account, no server and no call to a real model. Your progress stays in your browser.
+
+This is an independent project. It is not affiliated with, sponsored by or endorsed by Anthropic or Amazon Web Services. Claude and Anthropic are trademarks of Anthropic, PBC. AWS and the names of its services and certifications are trademarks of Amazon.com, Inc. or its affiliates. The questions are original and are not taken from any exam.
 
 ## Run it
 

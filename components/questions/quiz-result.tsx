@@ -1,5 +1,4 @@
-import type { RefObject } from 'react'
-
+import { Button } from '@/components/ui/button'
 import { CheckIcon } from '@/components/ui/check-icon'
 import { CrossIcon } from '@/components/ui/cross-icon'
 import { cn } from '@/lib/design/cn'
@@ -18,11 +17,12 @@ type QuizResultProps = {
   best: number
   objectives: ReviewObjective[]
   locale: Locale
-  ref: RefObject<HTMLElement | null>
+  onRetry: () => void
 }
 
 /**
- * In the page before there is a result, because a screen reader only announces
+ * After the last question, where the reader is once every one has an answer. In
+ * the page before there is a result, because a screen reader only announces
  * changes inside a live region it already knows.
  */
 export const QuizResult = ({
@@ -30,17 +30,16 @@ export const QuizResult = ({
   best,
   objectives,
   locale,
-  ref,
+  onRetry,
 }: QuizResultProps) => {
   const bar = formatPercent(QUIZ_PASS_SCORE)
   return (
     <section
-      ref={ref}
-      tabIndex={-1}
       aria-label={grade ? QUIZ_TEXT.result[locale] : undefined}
       className={cn(
         'rounded-3xl',
-        grade && 'mt-8 border bg-card p-5 text-card-foreground sm:p-7',
+        grade &&
+          'mt-10 animate-reveal border bg-card p-5 text-card-foreground sm:p-7',
       )}
     >
       <div aria-live='polite'>
@@ -115,6 +114,14 @@ export const QuizResult = ({
               )
             })}
           </ul>
+          <Button
+            size='lg'
+            variant='outline'
+            className='mt-6'
+            onClick={onRetry}
+          >
+            {QUIZ_TEXT.retry[locale]}
+          </Button>
         </>
       ) : null}
     </section>

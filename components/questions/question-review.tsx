@@ -5,6 +5,7 @@ import { CheckIcon } from '@/components/ui/check-icon'
 import { CrossIcon } from '@/components/ui/cross-icon'
 import type { Source, Term } from '@/lib/content/schema'
 import type { Locale } from '@/lib/i18n/types'
+import { cn } from '@/lib/design/cn'
 import { QUESTION_TEXT } from '@/lib/questions/constants'
 import type { ShownQuestion } from '@/lib/questions/types'
 import { reviewOptions } from '@/lib/questions/utils'
@@ -12,6 +13,8 @@ import { reviewOptions } from '@/lib/questions/utils'
 type QuestionReviewProps = {
   question: ShownQuestion
   chosen: string[]
+  /** The rows come in one by one, the reader's own answer first. */
+  isFresh: boolean
   terms: Term[]
   sources: Source[]
   locale: Locale
@@ -27,6 +30,7 @@ type QuestionReviewProps = {
 export const QuestionReview = ({
   question,
   chosen,
+  isFresh,
   terms,
   sources,
   locale,
@@ -40,11 +44,15 @@ export const QuestionReview = ({
     className='scroll-mt-16 rounded-2xl'
   >
     <ul className='grid gap-2 [&_sup_a]:text-foreground'>
-      {reviewOptions(question, chosen).map((item) => (
+      {reviewOptions(question, chosen).map((item, index) => (
         <li
           key={item.option.id}
           data-mark={item.mark}
-          className='group flex gap-3 rounded-2xl border px-4 py-3 leading-relaxed data-[mark=right]:border-success/60 data-[mark=right]:bg-success/8 data-[mark=wrong-choice]:border-destructive/60 data-[mark=wrong-choice]:bg-destructive/8'
+          style={isFresh ? { animationDelay: `${index * 80}ms` } : undefined}
+          className={cn(
+            'group flex gap-3 rounded-2xl border px-4 py-3 leading-relaxed data-[mark=right]:border-success/60 data-[mark=right]:bg-success/8 data-[mark=wrong-choice]:border-destructive/60 data-[mark=wrong-choice]:bg-destructive/8',
+            isFresh && 'animate-reveal',
+          )}
         >
           <span className='flex h-[1lh] shrink-0 items-center'>
             {item.mark === 'right' ? (

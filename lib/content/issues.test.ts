@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { courseIssues } from '@/lib/content/issues'
-import { CourseSchema } from '@/lib/content/schema'
+import { BlockSchema, CourseSchema } from '@/lib/content/schema'
 import type {
   Blueprint,
   Course,
@@ -364,6 +364,25 @@ describe('courseIssues', () => {
   })
 })
 
+describe('a code block', () => {
+  const codeOf = (es: string, en: string, highlight?: number[]) =>
+    BlockSchema.safeParse({
+      kind: 'code',
+      caption: { es: 'Un archivo', en: 'A file' },
+      code: { es, en },
+      highlight,
+    }).error?.message ?? ''
+
+  it('has the same lines in both editions, and fits its column', () => {
+    expect(codeOf('a: 1 # uno\nb: 2', 'a: 1 # one\nb: 2', [2])).toBe('')
+    expect(codeOf('a\nb', 'a')).toContain('the same lines')
+    expect(codeOf('a', 'a', [2])).toContain('highlighted line exists')
+    expect(codeOf('a '.repeat(40), 'a')).toContain('at most 72 characters')
+    expect(codeOf('a ', 'a')).toContain('no spaces at the end')
+    expect(codeOf('a\n'.repeat(41), 'a\n'.repeat(41))).toContain('40 lines')
+  })
+})
+
 describe('a course with no exam', () => {
   it('needs no facts and no tasks', () => {
     const course = fixtureCourse()
@@ -402,6 +421,49 @@ describe('an exam', () => {
     const course = examCourse()
     expect(CourseSchema.safeParse(course).error).toBeUndefined()
     expect(courseIssues(course)).toEqual([])
+  })
+
+  it('can be a bank that holds whole exams', () => {
+    const bank = (copies: number) =>
+      withExam((exam) => {
+        exam.length = exam.questions.length
+        exam.questions = Array.from({ length: copies }, (_, copy) =>
+          exam.questions.map((question) => ({
+            ...question,
+            id: `${question.id}-${copy}`,
+          })),
+        ).flat()
+      })
+    expect(bank(3)).toEqual([])
+    expect(
+      withExam((exam) => {
+        exam.length = 4
+      }).join(),
+    ).toContain('5 questions do not make whole exams of 4')
+  })
+
+  it('puts every question in one of its situations', () => {
+    const scenario = (id: string) => ({
+      id,
+      title: { es: 'El vivero', en: 'The nursery' },
+      text: { es: 'Usted riega.', en: 'You water.' },
+    })
+    const withScenarios = (at: (index: number) => string | undefined) =>
+      withExam((exam) => {
+        exam.scenarios = [scenario('nursery'), scenario('market')]
+        exam.questions.forEach((question, index) => {
+          question.scenario = at(index)
+        })
+      })
+    expect(
+      withScenarios((index) => (index < 2 ? 'nursery' : 'market')),
+    ).toEqual([])
+    const issues = withScenarios((index) =>
+      index === 0 ? undefined : index === 1 ? 'port' : 'market',
+    ).join()
+    expect(issues).toContain('No question is about scenario nursery')
+    expect(issues).toContain('Question e1 needs a scenario of the exam')
+    expect(issues).toContain('Question e2 needs a scenario of the exam')
   })
 
   it('may cite sources in its explanations, which then count as used', () => {

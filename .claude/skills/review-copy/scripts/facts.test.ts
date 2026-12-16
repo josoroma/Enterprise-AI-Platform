@@ -13,7 +13,7 @@ const COPY = `export const TEXT = {
   id: 'first',
   correct: true,
   body: {
-    es: 'Amazon Titan Text Embeddings V2, leído el 15 de mayo de 2026: 21 caracteres y 23 tokens.[^titan]',
+    es: 'Amazon Titan Text Embeddings V2, leído el 15 de mayo de 2026: 21 caracteres y 23 tokens.[^titan] Claude Agent SDK.',
     en: 'You may read the [[token|tokens]] of step {step} with \`id\`, as of May 15, 2026.',
   },
 }
@@ -43,6 +43,7 @@ describe('facts.mjs', { timeout: 30_000 }, () => {
     ['a month', 'mayo', 'junio'],
     ['an English month', 'May 15', 'June 15'],
     ['an AWS name', 'Amazon Titan Text', 'Amazon Nova Multimodal'],
+    ['a name of Anthropic', 'Claude Agent SDK', 'Claude SDK'],
     [
       'two numbers that trade places',
       '21 caracteres y 23',

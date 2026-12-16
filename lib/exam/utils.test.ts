@@ -82,7 +82,8 @@ describe('examPaper', () => {
 
 describe('attemptOrder', () => {
   const long = {
-    courseId: 'garden',
+    ...paper,
+    length: 30,
     questions: Array.from({ length: 30 }, (_, index) => ({
       ...questionOf('e1'),
       id: `e${index}`,
@@ -105,6 +106,48 @@ describe('attemptOrder', () => {
       (question, index) => question.areaId !== order[index - 1]?.areaId,
     )
     expect(changes.length).toBeGreaterThan(5)
+  })
+
+  it('takes new questions until the bank runs out, by the weight of each area', () => {
+    // 9 and 6 of each area, for attempts of 3 and 2: three whole exams.
+    const bank = {
+      ...long,
+      length: 5,
+      questions: long.questions.filter((_, index) => index % 15 < 9),
+    }
+    bank.questions = bank.questions.filter(
+      ({ id, areaId }) => areaId === 'ground' || Number(id.slice(1)) < 21,
+    )
+    const attempts = [1, 2, 3, 4].map((number) => attemptOrder(bank, number))
+    for (const attempt of attempts) {
+      const inGround = attempt.filter(({ areaId }) => areaId === 'ground')
+      expect([attempt.length, inGround.length]).toEqual([5, 3])
+    }
+    const seen = attempts.map((attempt) => ids(attempt).sort())
+    expect(new Set(seen.slice(0, 3).flat()).size).toBe(15)
+    expect(seen[3]).toEqual(seen[0])
+    expect(ids(attempts[3] ?? [])).not.toEqual(ids(attempts[0] ?? []))
+  })
+
+  it('keeps the questions of a situation together', () => {
+    const shared = {
+      ...long,
+      scenarios: ['shop', 'farm', 'port'].map((id) => ({
+        id,
+        title: id,
+        text: id,
+      })),
+      questions: long.questions.map((question, index) => ({
+        ...question,
+        scenarioId: ['shop', 'farm', 'port'][index % 3],
+      })),
+    }
+    const order = attemptOrder(shared, 1)
+    expect(ids(order).sort()).toEqual(ids(shared.questions).sort())
+    const starts = order.filter(
+      ({ scenarioId }, index) => scenarioId !== order[index - 1]?.scenarioId,
+    )
+    expect(starts).toHaveLength(3)
   })
 })
 
@@ -143,6 +186,15 @@ describe('the state of a question', () => {
     expect(itemState(many, ['a', 'b', 'c'])).toBe('unfinished')
   })
 
+  it('tells right from wrong when the attempt explains each answer', () => {
+    const many = questionOf('e3')
+    const state = (chosen: string[]) => itemState(many, chosen, 'instant')
+    expect(state([])).toBe('empty')
+    expect(state(['a'])).toBe('unfinished')
+    expect(state(['a', 'b'])).toBe('right')
+    expect(state(['a', 'e'])).toBe('wrong')
+  })
+
   it('forgets an option that has left the exam', () => {
     const known = knownAnswers(paper.questions, {
       e1: ['gone'],
@@ -157,6 +209,7 @@ describe('the state of a question', () => {
     const items = mapItems(paper.questions, {
       answers: { e1: ['b'], e3: ['a'], gone: ['a'] },
       flagged: ['e3', 'e5', 'gone'],
+      feedback: 'end',
     })
     expect(items).toEqual([
       { id: 'e1', number: 1, state: 'answered', flagged: false },
@@ -166,6 +219,8 @@ describe('the state of a question', () => {
       { id: 'e5', number: 5, state: 'empty', flagged: true },
     ])
     expect(mapCounts(items)).toEqual({
+      right: 0,
+      wrong: 0,
       answered: 1,
       unfinished: 1,
       empty: 3,

@@ -8,15 +8,10 @@ export const QUESTION_TEXT = {
     en: 'Options chosen: {chosen} of {needed}',
   },
   tooMany: { es: 'Quite {extra}.', en: 'Remove {extra}.' },
-  missingOne: {
-    es: 'Elija una opción para ver el resultado.',
-    en: 'Choose an option to see the result.',
+  lastAnswers: {
+    es: 'El resultado aparece con la última opción.',
+    en: 'The result appears with the last option.',
   },
-  missingMany: {
-    es: 'Elija {needed} opciones para ver el resultado. Ahora tiene {chosen}.',
-    en: 'Choose {needed} options to see the result. You have {chosen} now.',
-  },
-  submit: { es: 'Comprobar', en: 'Check answer' },
   retry: { es: 'Intentar otra vez', en: 'Try again' },
   hint: { es: 'Ver una pista', en: 'Show a hint' },
   right: { es: 'Correcto', en: 'Correct' },
@@ -30,8 +25,8 @@ export const QUESTION_TEXT = {
 
 export const PRACTICE_TEXT = {
   intro: {
-    es: 'Responda a su ritmo. Cada pregunta tiene una pista, y usted puede volver a responder las veces que quiera.',
-    en: 'Go at your own pace. Every question has a hint, and you can try it as often as you like.',
+    es: 'Elija una opción y verá al momento si acertó y por qué. Cada pregunta tiene una pista, y usted puede volver a responder las veces que quiera.',
+    en: 'Choose an option and you’ll see at once whether it’s right, and why. Every question has a hint, and you can try it as often as you like.',
   },
   solved: {
     es: 'Respondidas bien: {right} de {total}',
@@ -42,8 +37,8 @@ export const PRACTICE_TEXT = {
 
 export const QUIZ_TEXT = {
   intro: {
-    es: '{total} preguntas nuevas, sin pistas. Las explicaciones aparecen cuando pida la calificación.',
-    en: '{total} new questions, no hints. The explanations appear once you ask for your score.',
+    es: '{total} preguntas nuevas, sin pistas. Cada respuesta se explica al momento y cuenta para su resultado, que aparece con la última.',
+    en: '{total} new questions, no hints. Each answer is explained at once and counts toward your score, which appears with the last one.',
   },
   bar: {
     es: 'La lección cuenta como hecha con un {bar} o más. Esa meta la fija este curso.',
@@ -61,10 +56,9 @@ export const QUIZ_TEXT = {
     es: 'Todavía no tiene un resultado.',
     en: 'You have no score yet.',
   },
-  submit: { es: 'Calificar', en: 'See my score' },
   missing: {
-    es: 'Preguntas por responder: {numbers}.',
-    en: 'Questions still to answer: {numbers}.',
+    es: 'Para ver su resultado, responda también: {numbers}.',
+    en: 'To see your score, also answer: {numbers}.',
   },
   result: { es: 'Su resultado', en: 'Your result' },
   score: {

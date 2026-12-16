@@ -4,7 +4,10 @@ import type { RefObject } from 'react'
 
 import { ExamClock } from '@/components/exam/exam-clock'
 import { ExamMap } from '@/components/exam/exam-map'
+import { ExamScenario } from '@/components/exam/exam-scenario'
 import { ExamSubmit } from '@/components/exam/exam-submit'
+import { LessonLink } from '@/components/exam/lesson-link'
+import { CitedSources } from '@/components/lesson/cited-sources'
 import { QuestionCard } from '@/components/questions/question-card'
 import { ArrowLeftIcon } from '@/components/ui/arrow-left-icon'
 import { ArrowRightIcon } from '@/components/ui/arrow-right-icon'
@@ -65,16 +68,26 @@ export const ExamRun = ({
             total: items.length,
           })}
         </h2>
+        {run.scenario ? (
+          <ExamScenario scenario={run.scenario} locale={locale} />
+        ) : null}
         <QuestionCard
           key={question.id}
           question={question}
           terms={[]}
-          sources={[]}
+          sources={run.sources}
           locale={locale}
           chosen={run.chosen}
-          phase='choosing'
+          isAnswered={run.isExplained}
+          isInstant={run.isInstant}
           onChoose={(optionIds) => run.onChoose(question.id, optionIds)}
         />
+        {run.lesson ? (
+          <p className='mt-3 flex flex-wrap items-center gap-x-2'>
+            {EXAM_TEXT.lesson[locale]}{' '}
+            <LessonLink lesson={run.lesson} locale={locale} />
+          </p>
+        ) : null}
         <div className='mt-8 flex flex-wrap gap-3'>
           <Button
             variant='outline'
@@ -106,10 +119,19 @@ export const ExamRun = ({
             {EXAM_TEXT.flag[locale]}
           </Toggle>
         </div>
+        {run.sources.length > 0 ? (
+          <section aria-labelledby='question-sources' className='mt-10'>
+            <h3 id='question-sources' className='text-lg font-semibold'>
+              {EXAM_TEXT.sources[locale]}
+            </h3>
+            <CitedSources sources={run.sources} locale={locale} />
+          </section>
+        ) : null}
       </div>
       <ExamMap
         items={items}
         counts={counts}
+        feedback={attempt.feedback}
         currentId={question.id}
         locale={locale}
         onGo={run.onGo}

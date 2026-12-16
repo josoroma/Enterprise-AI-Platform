@@ -21,12 +21,12 @@ All copy goes through `/review-copy` before it ships. `humanizer` covers English
 - A rule worth remembering is worded the same way every time.
 - Use an everyday situation: a message to a customer, a recipe, a refund request. Invent names and companies.
 - Do not call anything easy, simple or obvious.
-- Use AWS's official name for a service, untranslated: Amazon Bedrock, Amazon OpenSearch Service.
+- Use a company's official name for a service or a product, untranslated: Amazon Bedrock, Amazon OpenSearch Service, Claude Code, Message Batches API.
 - No exclamation marks, no emoji, no jokes that need a culture to land.
 
 ## Terms in both languages
 
-The exam is offered in both languages, and readers meet the English words in consoles and documentation. On first use in a lesson, give both: "ventana de contexto (context window)" in Spanish, "context window (ventana de contexto)" in English. After that, use one form.
+Readers meet the English words in consoles, in documentation and in the exams, and some exams are not offered in Spanish. On first use in a lesson, give both: "ventana de contexto (context window)" in Spanish, "context window (ventana de contexto)" in English. After that, use one form.
 
 `docs/glossary.md` has the form to use and the variants AWS's Spanish pages use. When AWS is inconsistent, teach our form and mention the other once, because the exam may use it. `token` and `machine learning` stay in English in Spanish text.
 

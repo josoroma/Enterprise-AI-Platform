@@ -21,7 +21,7 @@ A `lib/<area>/` folder uses these names: `constants.ts` (data and text), `types.
 - Components are server components by default. Add `'use client'` to a component only when it calls a hook or passes a handler.
 - The site is a static export. Nothing runs at request time: no server actions, cookies, redirects or `searchParams` on the server.
 - **lint:** only server files in `app/`, `lib/catalog`, `lib/content` and `lib/testing` import `lib/catalog/constants` or a course's files. Pass the lesson, question or lab settings down as props, so a page downloads only its own content.
-- **lint:** `zod`, `lib/content/schema`, `lib/labs/schema` and every `issues.ts` are imported for more than their types only by other `schema.ts` and `issues.ts` files, `lib/catalog`, `lib/testing` and tests. The lesson and lab schemas check the content before it is published, and a reader should not download them. `lib/progress/schema.ts` is different: it reads what the device saved, so every page with the header already loads Zod.
+- **lint:** `zod`, `lib/content/schema`, every `schema.ts` of a lab, `lib/labs/settings` and every `issues.ts` are imported for more than their types only by other `schema.ts` and `issues.ts` files, `lib/labs/settings.ts`, `lib/catalog`, `lib/testing` and tests. The lesson and lab schemas check the content before it is published, and a reader should not download them. `lib/progress/schema.ts` is different: it reads what the device saved, so every page with the header already loads Zod.
 - **lint:** only tests import `lib/testing`.
 - Functions do not cross from a server component to a client one. Pass data.
 - Dynamic routes export `generateStaticParams` and `dynamicParams = false`, and await `params`.

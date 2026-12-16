@@ -1,5 +1,6 @@
 import type { ItemState } from '@/lib/exam/types'
 import type { Localized } from '@/lib/i18n/types'
+import type { ExamAttempt } from '@/lib/progress/schema'
 
 /** Minutes left at which the reader is told, besides the clock itself. */
 export const TIME_MARKS = [1, 5, 10]
@@ -13,11 +14,20 @@ export const LONGEST_TICK_MS = 5000
 /** An answer this soon after a dialog opens by itself was meant for the page. */
 export const STRAY_TAP_MS = 1000
 
+/** What the map of an attempt can show, by when it explains the answers. */
+export const EXAM_MARKS = {
+  instant: ['right', 'wrong', 'unfinished', 'empty', 'flagged'],
+  end: ['answered', 'unfinished', 'empty', 'flagged'],
+} as const satisfies Record<
+  ExamAttempt['feedback'],
+  readonly (ItemState | 'flagged')[]
+>
+
 export const EXAM_TEXT = {
   start: { es: 'Antes de empezar', en: 'Before you start' },
   lead: {
-    es: 'Son {total} preguntas, sin pistas. Verá las respuestas correctas y sus explicaciones cuando entregue el examen.',
-    en: 'There are {total} questions and no hints. You’ll see the right answers and their explanations once you submit the exam.',
+    es: 'Son {total} preguntas, sin pistas. Al responder cada una, verá si acertó y por qué. Si prefiere un simulacro, puede dejar todas las explicaciones para el final.',
+    en: 'There are {total} questions and no hints. As you answer each one, you’ll see whether you got it right, and why. If you’d rather rehearse the exam, you can leave every explanation for the end.',
   },
   ruleTime: {
     es: 'El examen real dura {time}. Aquí el reloj le da el mismo tiempo, y usted puede ocultarlo o hacer el examen sin él.',
@@ -26,6 +36,18 @@ export const EXAM_TEXT = {
   ruleTypes: {
     es: 'Hay dos tipos de pregunta: {single} de opción múltiple, con una respuesta correcta, y {multiple} de respuesta múltiple, con dos o más.',
     en: 'There are two types of question: {single} multiple choice, with one right answer, and {multiple} multiple response, with two or more.',
+  },
+  ruleBothTypes: {
+    es: 'Hay dos tipos de pregunta: de opción múltiple, con una respuesta correcta, y de respuesta múltiple, con dos o más.',
+    en: 'There are two types of question: multiple choice, with one right answer, and multiple response, with two or more.',
+  },
+  ruleScenarios: {
+    es: 'Las preguntas vienen en {count} grupos. Cada grupo parte de una situación, que verá encima de cada pregunta.',
+    en: 'The questions come in {count} groups. Each group starts from a situation, which you’ll see above every question.',
+  },
+  ruleBank: {
+    es: 'Cada intento toma {total} preguntas de las {bank} que hay, y ninguna se repite hasta que las haya visto todas.',
+    en: 'Each attempt takes {total} of the {bank} questions there are, and none comes back until you have seen them all.',
   },
   ruleAllSingle: {
     es: 'Todas las preguntas son de opción múltiple, con una respuesta correcta.',
@@ -69,6 +91,18 @@ export const EXAM_TEXT = {
   weight: { es: 'Peso', en: 'Weight' },
   questions: { es: 'Preguntas', en: 'Questions' },
 
+  useInstant: {
+    es: 'Explicar cada respuesta al momento',
+    en: 'Explain each answer right away',
+  },
+  instantHelp: {
+    es: 'Una respuesta explicada ya no se puede cambiar.',
+    en: 'You can’t change an answer once it has been explained.',
+  },
+  endHelp: {
+    es: 'Podrá cambiar sus respuestas hasta entregar el examen. Las explicaciones aparecen después.',
+    en: 'You can change your answers until you submit the exam. The explanations come after that.',
+  },
   useClock: { es: 'Con reloj: {time}', en: 'With a clock: {time}' },
   replaces: {
     es: 'Si empieza otro intento, se borran las respuestas del anterior. Su resultado pasa a la lista de intentos, que guarda los últimos y siempre el mejor.',
@@ -89,6 +123,7 @@ export const EXAM_TEXT = {
     es: 'Pregunta {number} de {total}',
     en: 'Question {number} of {total}',
   },
+  scenario: { es: 'Situación', en: 'Situation' },
   timeLeft: { es: 'Tiempo restante:', en: 'Time left:' },
   hideClock: { es: 'Ocultar el reloj', en: 'Hide the clock' },
   showClock: { es: 'Mostrar el reloj', en: 'Show the clock' },
@@ -108,6 +143,8 @@ export const EXAM_TEXT = {
   map: { es: 'Todas las preguntas', en: 'All questions' },
   mapItem: { es: 'Pregunta {number}', en: 'Question {number}' },
   flagged: { es: 'marcada para revisar', en: 'marked for review' },
+  rightCount: { es: 'Correctas: {count}', en: 'Right: {count}' },
+  wrongCount: { es: 'Incorrectas: {count}', en: 'Wrong: {count}' },
   answeredCount: { es: 'Respondidas: {count}', en: 'Answered: {count}' },
   unfinishedCount: {
     es: 'Incompletas o con opciones de más: {count}',
@@ -187,6 +224,8 @@ export const EXAM_TEXT = {
 } satisfies Record<string, Localized>
 
 export const ITEM_STATE_TEXT = {
+  right: { es: 'correcta', en: 'right' },
+  wrong: { es: 'incorrecta', en: 'wrong' },
   answered: { es: 'respondida', en: 'answered' },
   unfinished: {
     es: 'incompleta o con opciones de más',

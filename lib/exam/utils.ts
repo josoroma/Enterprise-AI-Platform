@@ -1,6 +1,6 @@
 import { moduleRefs } from '@/lib/catalog/utils'
 import type { Course, Exam, Source } from '@/lib/content/schema'
-import { plainText, sourcesIn } from '@/lib/content/utils'
+import { plainText, questionsPerArea, sourcesIn } from '@/lib/content/utils'
 import {
   EXAM_TEXT,
   ITEM_STATE_TEXT,
@@ -47,16 +47,20 @@ export const examPaper = (
       areas.find((area) => area.tasks.some(({ id }) => id === question.task))
         ?.id ?? '',
     lessonId: question.lesson,
+    scenarioId: question.scenario,
   }))
+  const length = exam.length ?? questions.length
+  const perArea = questionsPerArea(length, areas)
   const lessonIds = new Set(questions.map((question) => question.lessonId))
   return {
     courseId: course.id,
     minutes: exam.minutes,
+    length,
     areas: areas.map(({ id, title, weight }) => ({
       id,
       title: title[locale],
       weight: weight / 100,
-      total: questions.filter((question) => question.areaId === id).length,
+      total: perArea[id] ?? 0,
     })),
     lessons: moduleRefs(course)
       .flatMap((unit) => unit.lessons)
@@ -67,18 +71,59 @@ export const examPaper = (
         path: lesson.minutes === null ? null : localePath(lesson.path, locale),
       })),
     sources: questionSources(questions, course.sources),
+    scenarios: (exam.scenarios ?? []).map(({ id, title, text }) => ({
+      id,
+      title: plainText(title[locale]),
+      text: text[locale],
+    })),
     questions,
   }
 }
 
+type ExamBank = Pick<
+  ExamPaper,
+  'courseId' | 'length' | 'areas' | 'scenarios' | 'questions'
+>
+
+/**
+ * The part of the bank an attempt uses. Each area is a deck in a fixed order,
+ * and every attempt goes on where the one before it stopped, so no question
+ * comes back until the reader has seen them all.
+ */
+const drawQuestions = (
+  { courseId, length, areas, questions }: ExamBank,
+  number: number,
+): ExamItem[] => {
+  if (length >= questions.length) return questions
+  const drawn = new Set(
+    areas.flatMap(({ id, total }) => {
+      const deck = seededShuffle(
+        questions.filter((question) => question.areaId === id),
+        `${courseId}-bank-${id}`,
+      )
+      const first = (number - 1) * total
+      return Array.from(
+        { length: total },
+        (_, index) => deck[(first + index) % deck.length]?.id,
+      )
+    }),
+  )
+  return questions.filter((question) => drawn.has(question.id))
+}
+
 /**
  * The questions of one attempt, areas mixed. The order changes with the number
- * of the attempt and is the same every time that attempt is opened.
+ * of the attempt and is the same every time that attempt is opened. Questions
+ * that share a situation come together, so it is read once.
  */
-export const attemptOrder = (
-  { courseId, questions }: Pick<ExamPaper, 'courseId' | 'questions'>,
-  number: number,
-): ExamItem[] => seededShuffle(questions, `${courseId}-exam-${number}`)
+export const attemptOrder = (bank: ExamBank, number: number): ExamItem[] => {
+  const seed = `${bank.courseId}-exam-${number}`
+  const mixed = seededShuffle(drawQuestions(bank, number), seed)
+  if (bank.scenarios.length === 0) return mixed
+  return seededShuffle(bank.scenarios, seed).flatMap(({ id }) =>
+    mixed.filter((question) => question.scenarioId === id),
+  )
+}
 
 /** The sources cited in the explanations, as the reader comes across them. */
 export const questionSources = (
@@ -112,20 +157,27 @@ export const knownAnswers = (
 export const itemState = (
   question: ShownQuestion,
   chosen: string[] = [],
+  feedback: ExamAttempt['feedback'] = 'end',
 ): ItemState => {
   if (chosen.length === 0) return 'empty'
-  return isComplete(question, chosen) ? 'answered' : 'unfinished'
+  if (!isComplete(question, chosen)) return 'unfinished'
+  if (feedback === 'end') return 'answered'
+  return isRight(question, chosen) ? 'right' : 'wrong'
 }
 
 /** What the map of the exam shows of each question. */
 export const mapItems = (
   questions: ExamItem[],
-  { answers, flagged }: Pick<ExamAttempt, 'answers' | 'flagged'>,
+  {
+    answers,
+    flagged,
+    feedback,
+  }: Pick<ExamAttempt, 'answers' | 'flagged' | 'feedback'>,
 ): MapItem[] =>
   questions.map((question, index) => ({
     id: question.id,
     number: index + 1,
-    state: itemState(question, answers[question.id]),
+    state: itemState(question, answers[question.id], feedback),
     flagged: flagged.includes(question.id),
   }))
 
@@ -143,6 +195,8 @@ export const mapCounts = (
   const count = (state: ItemState) =>
     items.filter((item) => item.state === state).length
   return {
+    right: count('right'),
+    wrong: count('wrong'),
     answered: count('answered'),
     unfinished: count('unfinished'),
     empty: count('empty'),
@@ -161,8 +215,14 @@ const markLowest = (areas: Omit<AreaGrade, 'lowest'>[]): AreaGrade[] => {
   }))
 }
 
-/** The result, overall and by area in the blueprint's order. */
-export const gradeExam = (paper: ExamPaper, answers: Answers): ExamGrade => {
+/**
+ * The result, overall and by area in the blueprint's order. `questions` are
+ * those of the attempt, which can be fewer than the paper has.
+ */
+export const gradeExam = (
+  paper: Pick<ExamPaper, 'areas' | 'lessons' | 'questions'>,
+  answers: Answers,
+): ExamGrade => {
   const isMissed = (question: ExamItem) =>
     !isRight(question, answers[question.id] ?? [])
   const { questions } = paper

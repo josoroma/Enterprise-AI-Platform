@@ -5,22 +5,37 @@ import type { Locale } from '@/lib/i18n/types'
 import { fillText } from '@/lib/i18n/utils'
 
 type ExamRulesProps = {
-  paper: Pick<ExamPaper, 'minutes' | 'questions'>
+  paper: Pick<ExamPaper, 'minutes' | 'length' | 'scenarios' | 'questions'>
   locale: Locale
 }
 
 /** What holds for the practice exam of any course, with this one's numbers. */
 export const ExamRules = ({ paper, locale }: ExamRulesProps) => {
-  const { questions } = paper
+  const { questions, length, scenarios } = paper
   const single = questions.filter(({ type }) => type === 'single').length
   const multiple = questions.length - single
   const rules = [
     EXAM_TEXT.ruleOriginal[locale],
     EXAM_TEXT.ruleWeights[locale],
+    ...(scenarios.length > 0
+      ? [fillText(EXAM_TEXT.ruleScenarios[locale], { count: scenarios.length })]
+      : []),
+    ...(length < questions.length
+      ? [
+          fillText(EXAM_TEXT.ruleBank[locale], {
+            total: length,
+            bank: questions.length,
+          }),
+        ]
+      : []),
     ...(single === 0 ? [EXAM_TEXT.ruleAllMultiple[locale]] : []),
     ...(multiple === 0 ? [EXAM_TEXT.ruleAllSingle[locale]] : []),
     ...(single > 0 && multiple > 0
-      ? [fillText(EXAM_TEXT.ruleTypes[locale], { single, multiple })]
+      ? [
+          length < questions.length
+            ? EXAM_TEXT.ruleBothTypes[locale]
+            : fillText(EXAM_TEXT.ruleTypes[locale], { single, multiple }),
+        ]
       : []),
     ...(multiple > 0 ? [EXAM_TEXT.ruleExactSet[locale]] : []),
     EXAM_TEXT.ruleNoPenalty[locale],
@@ -34,7 +49,7 @@ export const ExamRules = ({ paper, locale }: ExamRulesProps) => {
   return (
     <>
       <p className='mt-4 max-w-[62ch] text-lg leading-relaxed text-pretty'>
-        {fillText(EXAM_TEXT.lead[locale], { total: questions.length })}
+        {fillText(EXAM_TEXT.lead[locale], { total: length })}
       </p>
       <ul className='mt-5 grid max-w-[62ch] list-disc gap-3 pl-5 leading-relaxed marker:text-muted-foreground'>
         {rules.map((rule) => (

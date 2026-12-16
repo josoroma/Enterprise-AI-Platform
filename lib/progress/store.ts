@@ -131,10 +131,10 @@ export const createProgressStore = (storage: TextStorage = browserStorage) => {
                 },
               })),
             ),
-          startExam: ({ courseId, started }, clock) =>
+          startExam: ({ courseId, started }, settings) =>
             set((state) =>
               updateExam(state, courseId, (exam) =>
-                startAttempt(exam, started, clock),
+                startAttempt(exam, started, settings),
               ),
             ),
           changeExam: ({ courseId, started }, change) =>

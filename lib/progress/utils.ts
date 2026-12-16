@@ -17,6 +17,7 @@ import type {
   LessonProgress,
 } from '@/lib/progress/schema'
 import type {
+  ExamSettings,
   ExamStage,
   GradeAttempt,
   LessonKey,
@@ -77,8 +78,8 @@ export const readProgress = (saved: unknown): Progress => {
 
 /**
  * Brings data saved by another version to the current shape, one step per
- * version. Version 2 added `exam` to a course and changed nothing else, so data
- * from version 1 is already right without it.
+ * version. Version 2 added `exam` to a course and version 3 added `feedback` to
+ * an attempt. The schema fills in what older data lacks, so no step moves data.
  */
 export const migrateProgress = (saved: unknown, version: number): Progress => {
   void version
@@ -169,7 +170,7 @@ export const updateExam = (
 export const startAttempt = (
   exam: ExamProgress,
   started: number,
-  clock: ExamAttempt['clock'],
+  settings: ExamSettings,
 ): ExamProgress => {
   // A tab that missed the start in another one must not erase those answers.
   if (examStage(exam.attempt) === 'run') return exam
@@ -182,7 +183,7 @@ export const startAttempt = (
       number: Math.max(...numbers) + 1,
       started,
       finished: false,
-      clock,
+      ...settings,
       answers: {},
       flagged: [],
       seconds: 0,

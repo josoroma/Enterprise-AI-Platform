@@ -8,7 +8,7 @@ import { FlagIcon } from '@/components/ui/flag-icon'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import type { Source } from '@/lib/content/schema'
 import { EXAM_TEXT } from '@/lib/exam/constants'
-import type { ExamItem, ExamLesson } from '@/lib/exam/types'
+import type { ExamItem, ExamLesson, ExamScenario } from '@/lib/exam/types'
 import type { Locale } from '@/lib/i18n/types'
 import { fillText } from '@/lib/i18n/utils'
 import type { ExamAttempt } from '@/lib/progress/schema'
@@ -19,6 +19,7 @@ type ExamReviewProps = {
   questions: ExamItem[]
   attempt: ExamAttempt
   lessons: ExamLesson[]
+  scenarios: ExamScenario[]
   sources: Source[]
   filter: ReviewFilter
   counts: Record<ReviewFilter, number>
@@ -37,6 +38,7 @@ export const ExamReview = ({
   questions,
   attempt,
   lessons,
+  scenarios,
   sources,
   filter,
   counts,
@@ -81,8 +83,16 @@ export const ExamReview = ({
       >
         {questions.map((question, index) => {
           const lesson = lessons.find(({ id }) => id === question.lessonId)
+          const scenario = scenarios.find(
+            ({ id }) => id === question.scenarioId,
+          )
           return isVisible(question) ? (
             <li key={question.id}>
+              {scenario ? (
+                <p className='mb-3 text-sm font-medium text-muted-foreground'>
+                  {scenario.title}
+                </p>
+              ) : null}
               <QuestionCard
                 question={question}
                 number={index + 1}
@@ -90,9 +100,7 @@ export const ExamReview = ({
                 sources={sources}
                 locale={locale}
                 chosen={attempt.answers[question.id] ?? []}
-                phase='answered'
-                announce={false}
-                onChoose={() => {}}
+                isAnswered
               />
               <div className='mt-3 flex flex-wrap items-center gap-x-6 sm:pl-14'>
                 {lesson ? (

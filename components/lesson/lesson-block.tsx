@@ -1,6 +1,7 @@
 import { FigureHost } from '@/components/figures/figure-host'
 import { LabHost } from '@/components/labs/lab-host'
 import { LessonCallout } from '@/components/lesson/lesson-callout'
+import { LessonCode } from '@/components/lesson/lesson-code'
 import { LessonList } from '@/components/lesson/lesson-list'
 import { LessonTable } from '@/components/lesson/lesson-table'
 import { RichText } from '@/components/lesson/rich-text'
@@ -44,6 +45,8 @@ export const LessonBlock = ({
           locale={locale}
         />
       )
+    case 'code':
+      return <LessonCode block={block} locale={locale} />
     case 'lab':
       return <LabHost lab={block.lab} locale={locale} />
     case 'check':

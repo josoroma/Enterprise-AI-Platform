@@ -5,14 +5,21 @@ import type { Locale } from '@/lib/i18n/types'
 import type { ShownQuestion } from '@/lib/questions/types'
 
 /** A question in one language, with the area and the lesson it belongs to. */
-export type ExamItem = ShownQuestion & { areaId: string; lessonId: string }
+export type ExamItem = ShownQuestion & {
+  areaId: string
+  lessonId: string
+  scenarioId?: string
+}
+
+/** A situation that several questions share. */
+export type ExamScenario = { id: string; title: string; text: string }
 
 export type ExamArea = {
   id: string
   title: string
   /** Share of the exam, from 0 to 1. */
   weight: number
-  /** How many of the exam's questions are about it. */
+  /** How many questions of an attempt are about it. */
   total: number
 }
 
@@ -27,12 +34,16 @@ export type ExamLesson = {
 export type ExamPaper = {
   courseId: string
   minutes: number
+  /** How many questions an attempt has. */
+  length: number
   /** In the blueprint's order. */
   areas: ExamArea[]
   /** The lessons its questions come from, in teaching order. */
   lessons: ExamLesson[]
   /** What its explanations cite. */
   sources: Source[]
+  scenarios: ExamScenario[]
+  /** All there are. `attemptOrder` gives the ones of an attempt. */
   questions: ExamItem[]
 }
 
@@ -44,8 +55,12 @@ export type ExamProps = {
   locale: Locale
 }
 
-/** `unfinished`: the number of options chosen is not the one it asks for. */
-export type ItemState = 'answered' | 'unfinished' | 'empty'
+/**
+ * `unfinished`: the number of options chosen is not the one it asks for. An
+ * answer is `right` or `wrong` in an attempt that explains each one at once,
+ * and only `answered` in one that waits for the end.
+ */
+export type ItemState = 'right' | 'wrong' | 'answered' | 'unfinished' | 'empty'
 
 /** A question on the map of the exam. */
 export type MapItem = {

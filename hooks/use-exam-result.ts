@@ -40,7 +40,7 @@ export const useExamResult = (
   return {
     ...result,
     grade: recordedGrade(
-      gradeExam(paper, attempt.answers),
+      gradeExam({ ...paper, questions: result.questions }, attempt.answers),
       history.find((record) => record.number === number),
     ),
     previous: previousAttempt(history, number),

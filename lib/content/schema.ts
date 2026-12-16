@@ -32,10 +32,10 @@ export const OptionSchema = z.strictObject({
 export type Option = z.infer<typeof OptionSchema>
 
 /**
- * What every question has, in a lesson or in the exam. The two types are those
- * of the AIF-C01 exam guide: multiple choice (one right answer and three
- * distractors) and multiple response (two or more right answers out of five or
- * more).
+ * What every question has, in a lesson or in the exam. Certification exams use
+ * these two types: multiple choice (one right answer and three distractors) and
+ * multiple response (two or more right answers out of five or more). A course
+ * whose exam has only the first uses only the first.
  */
 const questionFields = {
   id: IdSchema,
@@ -83,6 +83,8 @@ export const ExamQuestionSchema = z
     task: z.string().min(1),
     /** The lesson that teaches it: where the results send a reader. */
     lesson: IdSchema,
+    /** The situation it belongs to, in an exam that has them. */
+    scenario: IdSchema.optional(),
   })
   .superRefine(checkOptions)
 export type ExamQuestion = z.infer<typeof ExamQuestionSchema>
@@ -92,9 +94,66 @@ export const ExamSchema = z.strictObject({
   title: LocalizedTextSchema,
   /** How long the real exam gives. */
   minutes: z.int().min(1),
+  /**
+   * How many questions an attempt takes from `questions`, which then holds two
+   * or more whole exams. Left out, every attempt has them all.
+   */
+  length: z.int().min(1).optional(),
+  /** Situations that several questions share. The page shows them above each. */
+  scenarios: z
+    .array(
+      z.strictObject({
+        id: IdSchema,
+        title: LocalizedTextSchema,
+        text: LocalizedTextSchema,
+      }),
+    )
+    .min(2)
+    .optional(),
   questions: z.array(ExamQuestionSchema).min(1),
 })
 export type Exam = z.infer<typeof ExamSchema>
+
+/** The longest line of code that fits a lesson's column on a computer. */
+const MAX_CODE_WIDTH = 72
+
+const codeLines = (code: string): string[] => code.split('\n')
+
+/**
+ * Code as it is typed, without markup. The editions have the same lines and
+ * differ only where a comment or an example is in the reader's language.
+ */
+const CodeBlockSchema = z
+  .strictObject({
+    kind: z.literal('code'),
+    /** What the reader is looking at, such as the name of the file. */
+    caption: LocalizedTextSchema,
+    /** Not a `LocalizedText`, which would take the first line's indentation. */
+    code: z.strictObject({ es: z.string().min(1), en: z.string().min(1) }),
+    /** The lines the text talks about, counted from 1. */
+    highlight: z.array(z.int().min(1)).min(1).optional(),
+  })
+  .superRefine(({ code, highlight = [] }, context) => {
+    const [es, en] = [codeLines(code.es), codeLines(code.en)]
+    const rules: [holds: boolean, message: string][] = [
+      [es.length === en.length, 'Both editions have the same lines of code'],
+      [es.length <= 40, 'A code block has at most 40 lines'],
+      [
+        [...es, ...en].every((line) => line.length <= MAX_CODE_WIDTH),
+        `A line of code has at most ${MAX_CODE_WIDTH} characters`,
+      ],
+      [
+        [...es, ...en].every((line) => line === line.trimEnd()),
+        'A line of code has no spaces at the end',
+      ],
+      [
+        highlight.every((line) => line <= es.length),
+        'A highlighted line exists',
+      ],
+    ]
+    for (const [holds, message] of rules)
+      if (!holds) context.addIssue({ code: 'custom', path: ['code'], message })
+  })
 
 /**
  * Strings inside blocks, prompts and answers accept light markup:
@@ -124,6 +183,7 @@ export const BlockSchema = z.discriminatedUnion('kind', [
     figure: z.enum(['token-journey']),
     caption: LocalizedTextSchema,
   }),
+  CodeBlockSchema,
   z.strictObject({ kind: z.literal('lab'), lab: LabSpecSchema }),
   z.strictObject({ kind: z.literal('check'), question: QuestionSchema }),
 ])

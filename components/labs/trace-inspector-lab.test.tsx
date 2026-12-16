@@ -94,6 +94,7 @@ describe.each(USES)('the lab in $lesson, $locale', ({ locale, use }) => {
 
   it('reaches the challenge one conversation after another', async () => {
     const { user, step, part, press } = open(locale, use)
+    const atFirst = reading(locale)
     for (const [index, { broken }] of use.conversations.entries()) {
       expect(screen.queryByText(use.finding[locale])).toBeNull()
       if (broken) {
@@ -108,7 +109,7 @@ describe.each(USES)('the lab in $lesson, $locale', ({ locale, use }) => {
     screen.getByText(use.finding[locale])
     await press(LAB_TEXT.restart[locale])
     expect(screen.queryByText(use.finding[locale])).toBeNull()
-    expect(reading(locale)).toMatch(/640/)
+    expect(reading(locale)).toBe(atFirst)
   }, 20_000)
 })
 

@@ -4,10 +4,16 @@ import type { RefObject } from 'react'
 import { useProgress } from '@/hooks/use-progress'
 import { STRAY_TAP_MS } from '@/lib/exam/constants'
 import type { ExamPaper, SubmitReason } from '@/lib/exam/types'
-import { attemptOrder, examRecord, gradeExam, mapItems } from '@/lib/exam/utils'
+import {
+  attemptOrder,
+  examRecord,
+  gradeExam,
+  mapItems,
+  questionSources,
+} from '@/lib/exam/utils'
 import { isoDay } from '@/lib/format/utils'
 import type { ExamAttempt } from '@/lib/progress/schema'
-import { toggleChoice } from '@/lib/questions/utils'
+import { isComplete, toggleChoice } from '@/lib/questions/utils'
 
 /**
  * An attempt being taken. All of it is saved as it happens. The time used goes
@@ -39,6 +45,10 @@ export const useExamRun = (
   )
   const question = questions[index]
   const key = { courseId: paper.courseId, started }
+  const chosen = (question && attempt.answers[question.id]) ?? []
+  const isInstant = attempt.feedback === 'instant'
+  const isExplained =
+    question !== undefined && isInstant && isComplete(question, chosen)
 
   const save = (change: (current: ExamAttempt) => Partial<ExamAttempt>) =>
     changeExam(key, (current) => ({
@@ -51,8 +61,16 @@ export const useExamRun = (
     items,
     index,
     question,
+    scenario: paper.scenarios.find(({ id }) => id === question?.scenarioId),
     dialog,
-    chosen: (question && attempt.answers[question.id]) ?? [],
+    chosen,
+    isInstant,
+    isExplained,
+    /** What the explanations on the page cite. */
+    sources: isExplained ? questionSources([question], paper.sources) : [],
+    lesson: isExplained
+      ? paper.lessons.find(({ id }) => id === question.lessonId)
+      : undefined,
     isFlagged: question !== undefined && attempt.flagged.includes(question.id),
     onChoose: (questionId: string, optionIds: string[]) =>
       save(({ answers }) => ({
@@ -94,7 +112,10 @@ export const useExamRun = (
       onMove(() => {
         save(() => ({}))
         finishExam(key, ({ answers }) =>
-          examRecord(gradeExam(paper, answers), isoDay(new Date())),
+          examRecord(
+            gradeExam({ ...paper, questions }, answers),
+            isoDay(new Date()),
+          ),
         )
       })
     },

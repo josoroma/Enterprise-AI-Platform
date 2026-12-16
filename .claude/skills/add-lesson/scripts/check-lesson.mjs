@@ -103,7 +103,7 @@ if (parsed.success) {
 
   // An estimate that agrees with the reference lesson, which takes 35 minutes:
   // 180 words a minute, half of the explanations read, 3 minutes for a lab,
-  // 20 seconds to think about a question and 12 for a card.
+  // 30 seconds for a piece of code, 20 to think about a question and 12 for a card.
   const words = (items) =>
     items
       .map((item) => plainText(item.es).split(/\s+/).length)
@@ -115,6 +115,7 @@ if (parsed.success) {
       if (block.kind === 'text') return [block.body]
       if (block.kind === 'list') return block.items
       if (block.kind === 'callout') return [block.title, block.body]
+      if (block.kind === 'code') return [block.caption]
       return block.kind === 'table' ? block.rows.flat() : []
     }),
     ...lesson.takeaways,
@@ -129,6 +130,7 @@ if (parsed.success) {
   const minutes =
     (words(prose) + words(whys) / 2) / 180 +
     blocks.filter((block) => block.kind === 'lab').length * 3 +
+    blocks.filter((block) => block.kind === 'code').length / 2 +
     questions.length / 3 +
     lesson.flashcards.length / 5
   console.log(

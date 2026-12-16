@@ -96,6 +96,7 @@ export const ExamResult = ({
         questions={result.questions}
         attempt={attempt}
         lessons={paper.lessons}
+        scenarios={paper.scenarios}
         sources={sources}
         filter={result.filter}
         counts={result.counts}

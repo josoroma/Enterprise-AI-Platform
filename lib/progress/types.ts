@@ -20,6 +20,9 @@ export type AttemptKey = { courseId: string; started: number }
 /** Which questions of a finished attempt are on the page. */
 export type ReviewFilter = NonNullable<ExamAttempt['filter']>
 
+/** What the reader chooses before an attempt. */
+export type ExamSettings = Pick<ExamAttempt, 'clock' | 'feedback'>
+
 export type GradeAttempt = (attempt: ExamAttempt) => Omit<ExamRecord, 'number'>
 
 export type ProgressActions = {
@@ -29,7 +32,7 @@ export type ProgressActions = {
   recordCard: (key: LessonKey, cardId: string, known: boolean) => void
   recordQuiz: (key: LessonKey, score: number) => void
   /** Does nothing while an attempt is open, here or in another tab. */
-  startExam: (key: AttemptKey, clock: ExamAttempt['clock']) => void
+  startExam: (key: AttemptKey, settings: ExamSettings) => void
   /** Does nothing once the attempt is finished or another one has started. */
   changeExam: (
     key: AttemptKey,

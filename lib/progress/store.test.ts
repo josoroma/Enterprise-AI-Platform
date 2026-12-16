@@ -144,7 +144,9 @@ describe('a practice exam in the store', () => {
     const storage = memory()
     const store = createProgressStore(storage)
     store.getState().recordQuiz(key, 1)
-    store.getState().startExam(attempt, 'hidden')
+    store
+      .getState()
+      .startExam(attempt, { clock: 'hidden', feedback: 'instant' })
     store.getState().changeExam(attempt, (current) => ({
       ...current,
       questionId: 'e2',
@@ -161,6 +163,7 @@ describe('a practice exam in the store', () => {
         started: 1000,
         finished: false,
         clock: 'hidden',
+        feedback: 'instant',
         questionId: 'e2',
         answers: { e1: ['a'], e2: ['b', 'c'] },
         flagged: ['e2'],
@@ -174,7 +177,7 @@ describe('a practice exam in the store', () => {
   it('keeps what the result shows for the next visit', async () => {
     const storage = memory()
     const store = createProgressStore(storage)
-    store.getState().startExam(attempt, 'off')
+    store.getState().startExam(attempt, { clock: 'off', feedback: 'end' })
     store.getState().finishExam(attempt, () => result)
     store.getState().filterExam(attempt, 'flagged')
 
@@ -185,8 +188,13 @@ describe('a practice exam in the store', () => {
 
   it('goes away with the progress of its course', () => {
     const store = createProgressStore(memory())
-    store.getState().startExam(attempt, 'shown')
-    store.getState().startExam({ ...attempt, courseId: 'course-b' }, 'shown')
+    store.getState().startExam(attempt, { clock: 'shown', feedback: 'end' })
+    store
+      .getState()
+      .startExam(
+        { ...attempt, courseId: 'course-b' },
+        { clock: 'shown', feedback: 'end' },
+      )
     store.getState().resetCourse('course-a')
     expect(examOf(store)).toEqual({ history: [] })
     expect(examProgress(store.getState(), 'course-b').attempt?.number).toBe(1)
@@ -196,7 +204,7 @@ describe('a practice exam in the store', () => {
   it('keeps the answers of two tabs open at the same time', async () => {
     const storage = memory()
     const first = createProgressStore(storage)
-    first.getState().startExam(attempt, 'shown')
+    first.getState().startExam(attempt, { clock: 'shown', feedback: 'end' })
     const second = createProgressStore(storage)
     await second.persist.rehydrate()
 
@@ -212,7 +220,7 @@ describe('a practice exam in the store', () => {
   it('does not let a tab write on an attempt that another tab closed', async () => {
     const storage = memory()
     const first = createProgressStore(storage)
-    first.getState().startExam(attempt, 'shown')
+    first.getState().startExam(attempt, { clock: 'shown', feedback: 'end' })
     const second = createProgressStore(storage)
     await second.persist.rehydrate()
 
@@ -220,7 +228,7 @@ describe('a practice exam in the store', () => {
     first.getState().finishExam(attempt, () => ({ ...result, right: 0 }))
     expect(examOf(first).history).toEqual([{ ...result, number: 1 }])
 
-    second.getState().startExam(later, 'shown')
+    second.getState().startExam(later, { clock: 'shown', feedback: 'end' })
     first.getState().changeExam(attempt, answer('e1', 'a'))
     expect(examOf(first).attempt).toMatchObject({ number: 2, answers: {} })
   })
@@ -231,7 +239,7 @@ describe('a practice exam in the store', () => {
       setItem: () => {},
     }
     const store = createProgressStore(storage)
-    store.getState().startExam(attempt, 'shown')
+    store.getState().startExam(attempt, { clock: 'shown', feedback: 'end' })
     store.getState().changeExam(attempt, answer('e1', 'a'))
     store.getState().changeExam(attempt, answer('e2', 'b'))
     expect(examOf(store).attempt?.answers).toEqual({ e1: ['a'], e2: ['b'] })
@@ -243,7 +251,7 @@ describe('a practice exam in the store', () => {
     const full = { ...storage, setItem: () => {} }
     const store = createProgressStore(full)
     await store.persist.rehydrate()
-    store.getState().startExam(attempt, 'shown')
+    store.getState().startExam(attempt, { clock: 'shown', feedback: 'end' })
     store.getState().changeExam(attempt, answer('e1', 'a'))
     await store.persist.rehydrate()
     expect(store.persist.hasHydrated()).toBe(true)
@@ -252,6 +260,30 @@ describe('a practice exam in the store', () => {
     storage.data.delete(PROGRESS_KEY)
     await store.persist.rehydrate()
     expect(store.getState().courses).toEqual({})
+  })
+})
+
+// Exactly what version 2 wrote, when every attempt explained itself at the end.
+it('explains at once in an attempt that version 2 left open', async () => {
+  const open = {
+    number: 2,
+    started: 1000,
+    finished: false,
+    clock: 'hidden',
+    questionId: 'e2',
+    answers: { e1: ['a'] },
+    flagged: ['e1'],
+    seconds: 61,
+  }
+  const courses = { 'course-a': { lessons: {}, exam: { attempt: open } } }
+  const storage = memory({
+    [PROGRESS_KEY]: JSON.stringify({ state: { courses }, version: 2 }),
+  })
+  const store = createProgressStore(storage)
+  await store.persist.rehydrate()
+  expect(store.getState().courses['course-a']?.exam?.attempt).toEqual({
+    ...open,
+    feedback: 'instant',
   })
 })
 
@@ -276,7 +308,12 @@ it('loads everything that version 1 saved', async () => {
   await store.persist.rehydrate()
   expect(store.getState().courses).toEqual(courses)
 
-  store.getState().startExam({ courseId: 'course-a', started: 1000 }, 'shown')
+  store
+    .getState()
+    .startExam(
+      { courseId: 'course-a', started: 1000 },
+      { clock: 'shown', feedback: 'end' },
+    )
   const written = JSON.parse(storage.data.get(PROGRESS_KEY) ?? '{}')
   expect(written.version).toBe(PROGRESS_VERSION)
   expect(written.state.courses['course-a']).toMatchObject(courses['course-a'])

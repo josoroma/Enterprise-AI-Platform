@@ -13,7 +13,7 @@ Read `.claude/rules/labs.md` and `design.md`, then all the files of the referenc
 
 1. **Say the idea in one sentence**, and the action that shows it: "Turning the question vector changes which documents are nearest." If no action shows it, it is a figure, or text.
 2. **Decide what is real.** Prefer a small real algorithm on small data to a canned animation. List what is simplified. That list becomes the "Simulated" note.
-3. **Settings.** Add the schema to the union in `lib/labs/schema.ts`. Keep only what a lesson needs to choose. For each lesson that will use the lab and does not have it yet, put its settings in `lib/testing/lab-samples/<lab-id>--<lesson-id>.json`.
+3. **Settings.** Write the schema in `lib/labs/<lab-id>/schema.ts` from the pieces in `lib/labs/settings.ts`, and add it to the union in `lib/labs/schema.ts`. Keep only what a lesson needs to choose. For each lesson that will use the lab and does not have it yet, put its settings in `lib/testing/lab-samples/<lab-id>--<lesson-id>.json`.
 4. **Logic.** Write `utils.ts` and its tests before any drawing: the rules, the limits, odd input, and geometry that stays inside the `viewBox` at both widths. Take the settings of a test from `labSample`.
 5. **Proof.** If the lab has a challenge, write `issues.ts` and its test: it is not met at the start, and some setting meets it. Run it from `lib/labs/issues.ts`.
 6. **Hook.** State and handlers, returning a view the component can draw without deciding anything.

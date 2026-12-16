@@ -1,0 +1,26 @@
+/*
+ * Every shape is drawn where the review ends, and each animation only says
+ * where it comes from. So the whole drawing is there without JavaScript and
+ * when motion is reduced.
+ */
+.reads {
+  animation: reads linear backwards;
+  transform-box: fill-box;
+  transform-origin: top;
+}
+
+@keyframes reads {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.lights {
+  animation: lights 260ms ease-out backwards;
+}
+
+@keyframes lights {
+  from {
+    opacity: 0;
+  }
+}

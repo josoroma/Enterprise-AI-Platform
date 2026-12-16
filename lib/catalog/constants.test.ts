@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { COURSES } from '@/lib/catalog/constants'
 import { reservedIds } from '@/lib/catalog/utils'
 import { courseIssues } from '@/lib/content/issues'
+import { attemptOrder, examPaper } from '@/lib/exam/utils'
 import { PROVIDER_NAMES } from '@/lib/site/constants'
 
 const CONTENT = path.join(import.meta.dirname, '..', 'content')
@@ -57,10 +58,38 @@ describe.each(COURSES.map((course) => [course.id, course] as const))(
         ])
     })
 
-    it('keeps provider and exam names out of its title and meta description', () => {
-      const texts = [course.title, course.shortTitle, course.audience]
-      for (const text of texts.flatMap((item) => [item.es, item.en]))
+    it('keeps provider and exam names out of its meta description', () => {
+      for (const text of [course.audience.es, course.audience.en])
         expect(text).not.toMatch(PROVIDER_NAMES)
+    })
+
+    // "AI architecture with Claude" says what the course is about. A title that
+    // opens with the name would read as the company's own course.
+    it('starts its title with our own words', () => {
+      const titles = [course.title, course.shortTitle]
+      for (const text of titles.flatMap((item) => [item.es, item.en]))
+        expect(text.search(PROVIDER_NAMES)).not.toBe(0)
+    })
+
+    it('gives two attempts in a row different questions, every area and every situation', () => {
+      const { exam, blueprint } = course
+      // An exam without a length shows its whole bank every time.
+      if (!exam?.length || !blueprint) return
+      const paper = examPaper(course, exam, 'es')
+      const attempts = [1, 2].map((number) => attemptOrder(paper, number))
+      for (const attempt of attempts) {
+        expect(attempt).toHaveLength(exam.length)
+        expect(new Set(attempt.map(({ areaId }) => areaId)).size).toBe(
+          blueprint.areas.length,
+        )
+        expect(new Set(attempt.map(({ scenarioId }) => scenarioId)).size).toBe(
+          exam.scenarios?.length ?? 1,
+        )
+      }
+      const seen = attempts.flat().map(({ id }) => id)
+      expect(new Set(seen).size).toBe(
+        Math.min(seen.length, exam.questions.length),
+      )
     })
 
     it('says the language of every title a screen reader could misread', () => {

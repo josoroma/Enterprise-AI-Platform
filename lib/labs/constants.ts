@@ -16,6 +16,9 @@ export const LAB_TEXT = {
   forward: { es: 'Paso siguiente', en: 'Next step' },
   restart: { es: 'Empezar de nuevo', en: 'Start over' },
   done: { es: 'resuelto', en: 'solved' },
+  /** Beside a chosen answer, for who does not see its mark. */
+  isRight: { es: 'correcta', en: 'right' },
+  isWrong: { es: 'incorrecta', en: 'wrong' },
   previousCase: { es: 'Caso anterior', en: 'Previous case' },
   nextCase: { es: 'Caso siguiente', en: 'Next case' },
   caseOf: {

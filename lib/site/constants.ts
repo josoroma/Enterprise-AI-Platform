@@ -16,7 +16,7 @@ export const CATALOG_ID = 'courses'
 
 /** Names that must not appear in a meta description or a shared link's card. */
 export const PROVIDER_NAMES =
-  /\b(?:AWS|Amazon|Bedrock|SageMaker|Kiro|AIF-C\d+)\b/i
+  /\b(?:AWS|Amazon|Bedrock|SageMaker|Kiro|AIF-C\d+|Anthropic|Claude|CCAR-F)\b/i
 
 /** Open Graph wants a territory too. `es_LA` is its code for Latin America. */
 export const OPEN_GRAPH_LOCALES: Localized = { es: 'es_LA', en: 'en_US' }
@@ -134,11 +134,14 @@ export const ABOUT_TEXT: { id: string; title: Localized; body: Localized[] }[] =
     },
     {
       id: 'independence',
-      title: { es: 'Sin relación con AWS', en: 'Not connected to AWS' },
+      title: {
+        es: 'Sin relación con las empresas',
+        en: 'Not connected to the companies',
+      },
       body: [
         {
-          es: 'El sitio no está afiliado a Amazon Web Services (AWS) ni a ninguna otra empresa que se mencione en los cursos, y ninguna lo patrocina ni lo respalda. Sus nombres les pertenecen y aparecen solo para decir de qué trata cada curso.',
-          en: 'The site is not affiliated with Amazon Web Services (AWS) or with any other company the courses mention, and none of them sponsor or endorse it. Their names belong to them and appear only to say what each course is about.',
+          es: 'El sitio no está afiliado a Anthropic, a Amazon Web Services (AWS) ni a ninguna otra empresa que se mencione en los cursos, y ninguna lo patrocina ni lo respalda. Sus nombres les pertenecen y aparecen solo para decir de qué trata cada curso.',
+          en: 'The site is not affiliated with Anthropic, Amazon Web Services (AWS) or any other company the courses mention, and none of them sponsor or endorse it. Their names belong to them and appear only to say what each course is about.',
         },
         {
           es: 'Las preguntas son originales y no salen de exámenes reales. Practicar con ellas ayuda a estudiar, pero responderlas bien no garantiza aprobar una certificación.',

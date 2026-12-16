@@ -14,6 +14,9 @@ A lab is an SVG the reader handles to see how something works. A figure is an an
 
 ```
 lib/labs/schema.ts                 every lab's settings, as a Zod union on `id`
+lib/labs/settings.ts               the pieces those settings share: keys, texts, findings, conditions
+lib/labs/<id>/schema.ts            the settings of one lab, imported by the union. Older labs have
+                                   theirs in the union's file
 lib/labs/issues.ts                 the line that runs its proof
 lib/labs/<id>/constants.ts         sizes, data, and <ID>_TEXT with every string in both languages
 lib/labs/<id>/types.ts             state and view types
@@ -44,7 +47,7 @@ Both hosts load with `dynamic` and no Suspense, so the static page shows the dra
 - The schema is the contract between lessons and labs. Add optional settings instead of changing existing ones. It rejects what is wrong on sight: a repeated id, an option that does not exist.
 - A lab shows the texts of its settings as they are, without markup or citations, and `courseIssues` reports any. A line in a language of its own, the same in both editions, says which in `lang`. Put that on the element that shows it: `<span lang={sample.lang}>`.
 - `issues.ts` proves what only the logic can tell: the challenge is not met at the start and some setting meets it. `courseIssues` runs it on every lesson.
-- **lint:** a lab takes only types from `schema.ts` and nothing from `issues.ts`, so no settings schema and no proof reaches the browser.
+- **lint:** a lab takes only types from `schema.ts` and `settings.ts`, and nothing from `issues.ts`, so no settings schema and no proof reaches the browser.
 - `labSample(labId, lessonId, sectionId?)` in `lib/testing/lab-sample.ts` gives a test the settings a lab has in a lesson. Add the section when a lesson uses the lab twice. Do not write settings by hand in a test, except to reach a limit the schema allows or to break a rule on purpose. While a lesson does not have the lab yet, listed or not, its settings live in `lib/testing/lab-samples/<lab>--<lesson>.json`, with `--<section>` at the end when it uses the lab twice. Delete the file when the lesson gets the lab: its settings are then read from the lesson, and a test fails if both exist.
 
 ## Shared pieces

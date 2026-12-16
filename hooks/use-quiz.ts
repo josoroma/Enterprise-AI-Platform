@@ -1,11 +1,11 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import { useProgress } from '@/hooks/use-progress'
-import { useQuestionFocus } from '@/hooks/use-question-focus'
 import type { Question } from '@/lib/content/schema'
 import type { LessonKey } from '@/lib/progress/types'
 import { lessonProgress } from '@/lib/progress/utils'
-import type { Answers, QuestionPhase } from '@/lib/questions/types'
+import type { Answers } from '@/lib/questions/types'
 import {
   gradeQuiz,
   isComplete,
@@ -13,52 +13,41 @@ import {
   unansweredPositions,
 } from '@/lib/questions/utils'
 
-/** A quiz with every question on the page and one score at the end. */
+/**
+ * A quiz with every question on the page. Each answer is explained at once and
+ * stays, and the last one gives the score.
+ */
 export const useQuiz = (lessonKey: LessonKey, questions: Question[]) => {
   const saved = useProgress((state) => lessonProgress(state, lessonKey).quiz)
   const recordQuiz = useProgress((state) => state.recordQuiz)
   const [answers, setAnswers] = useState<Answers>({})
-  const [phase, setPhase] = useState<QuestionPhase>('choosing')
-  // What a screen reader hears: the list when the score is asked for, and not
-  // again after every answer that shortens it.
-  const [announced, setAnnounced] = useState<number[]>([])
-  const { resultRef, promptRef } = useQuestionFocus(phase === 'answered')
+  const [round, setRound] = useState(1)
+  const missing = unansweredPositions(questions, answers)
   const chosenFor = (question: Question) => answers[question.id] ?? []
-  const missing =
-    phase === 'missing' ? unansweredPositions(questions, answers) : []
 
   return {
     saved,
-    grade: phase === 'answered' ? gradeQuiz(questions, answers) : null,
-    missing,
-    announced,
-    resultRef,
-    promptRef,
+    /** Changes when the quiz starts again, to draw its questions anew. */
+    round,
+    grade: missing.length === 0 ? gradeQuiz(questions, answers) : null,
+    /** Empty until the reader starts: then, what is left to answer. */
+    missing: missing.length === questions.length ? [] : missing,
     chosenFor,
-    phaseOf: (question: Question): QuestionPhase =>
-      phase === 'missing' && isComplete(question, chosenFor(question))
-        ? 'choosing'
-        : phase,
+    isAnswered: (question: Question) =>
+      isComplete(question, chosenFor(question)),
     onChoose: (questionId: string, optionIds: string[]) => {
-      setAnswers((current) => ({ ...current, [questionId]: optionIds }))
-      setAnnounced([])
-    },
-    onSubmit: () => {
-      const positions = unansweredPositions(questions, answers)
-      const [firstMissing] = positions
-      const question = firstMissing ? questions[firstMissing - 1] : undefined
-      if (question) {
-        setPhase('missing')
-        setAnnounced(positions)
-        document.getElementById(promptId(question.id))?.focus()
-        return
-      }
-      setPhase('answered')
-      recordQuiz(lessonKey, gradeQuiz(questions, answers).score)
+      const next = { ...answers, [questionId]: optionIds }
+      setAnswers(next)
+      if (unansweredPositions(questions, next).length === 0)
+        recordQuiz(lessonKey, gradeQuiz(questions, next).score)
     },
     onRetry: () => {
-      setAnswers({})
-      setPhase('choosing')
+      flushSync(() => {
+        setAnswers({})
+        setRound(round + 1)
+      })
+      const [first] = questions
+      if (first) document.getElementById(promptId(first.id))?.focus()
     },
   }
 }

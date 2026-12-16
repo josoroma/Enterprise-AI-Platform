@@ -37,9 +37,9 @@ const show = ({ hasExam = false } = {}) => {
 const answer = async (user: UserEvent, choices: Record<string, string>) => {
   for (const [id, choice] of Object.entries(choices))
     await user.click(
-      within(
-        screen.getByRole('radiogroup', { name: `Question ${id}?` }),
-      ).getByText(`Choice ${choice}`),
+      within(screen.getByRole('group', { name: `Question ${id}?` })).getByText(
+        `Choice ${choice}`,
+      ),
     )
 }
 
@@ -48,9 +48,6 @@ const spoken = () =>
   [...document.querySelectorAll('[aria-live]')]
     .map((region) => region.textContent)
     .filter((text) => text !== '')
-
-const submit = (user: UserEvent) =>
-  user.click(screen.getByRole('button', { name: 'See my score' }))
 
 describe('Quiz', () => {
   beforeEach(() => progressStore.getState().resetCourse(lessonKey.courseId))
@@ -68,62 +65,59 @@ describe('Quiz', () => {
     ).toBeDefined()
   })
 
-  it('names the questions without an answer and goes to the first', async () => {
-    const user = show()
-    await answer(user, { q1: 'a', q3: 'a' })
-    await submit(user)
-
-    const list = 'Questions still to answer: 2, 4, 5.'
-    expect(screen.getAllByText(list)).toHaveLength(2)
-    expect(spoken()).toEqual([list])
-    expect(document.activeElement).toBe(
-      screen.getByRole('heading', { name: 'Question q2?' }),
-    )
-    expect(
-      screen.getAllByText('Choose an option to see the result.'),
-    ).toHaveLength(3)
-    expect(saved()).toBeUndefined()
-
-    await answer(user, { q2: 'a' })
-    expect(screen.getByText('Questions still to answer: 4, 5.')).toBeDefined()
-    expect(spoken()).toEqual([])
-  })
-
-  it('keeps explanations for the end', async () => {
+  it('explains each answer at once, and nothing about the others', async () => {
     const user = show()
     await answer(user, { q1: 'b' })
-    expect(screen.queryByText('Reason b')).toBeNull()
+    expect(spoken()).toEqual(['Not correct'])
+    for (const id of ['a', 'b', 'c', 'd'])
+      expect(screen.getAllByText(`Reason ${id}`)).toHaveLength(1)
+    expect(document.activeElement).toBe(
+      screen.getByRole('group', { name: 'Why, option by option' }),
+    )
+    expect(saved()).toBeUndefined()
   })
 
-  it('finishes the lesson at the bar, saves the score and explains every question', async () => {
+  it('keeps the first answer, since the score counts it', async () => {
     const user = show()
-    await answer(user, { q1: 'a', q2: 'a', q3: 'a', q4: 'a', q5: 'b' })
-    await submit(user)
+    await answer(user, { q1: 'b' })
+    expect(screen.queryByRole('button', { name: /again/i })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Question q1?' })).toBeNull()
+  })
 
-    expect(screen.getByText('4 of 5 correct, 80%')).toBeDefined()
+  it('names the questions left once the reader has started', async () => {
+    const user = show()
+    expect(screen.queryByText(/also answer/)).toBeNull()
+    await answer(user, { q1: 'a', q3: 'a' })
+    expect(
+      screen.getByText('To see your score, also answer: 2, 4, 5.'),
+    ).toBeDefined()
+    await answer(user, { q2: 'a' })
+    expect(
+      screen.getByText('To see your score, also answer: 4, 5.'),
+    ).toBeDefined()
+  })
+
+  it('finishes the lesson at the bar with the last answer, and saves the score', async () => {
+    const user = show()
+    await answer(user, { q1: 'a', q2: 'a', q3: 'a', q5: 'b', q4: 'a' })
+
+    const score = screen.getByText('4 of 5 correct, 80%')
+    expect(score.closest('[aria-live="polite"]')).not.toBeNull()
     expect(
       screen.getByText('Lesson done. You reached the 80% bar.'),
     ).toBeDefined()
-    expect(document.activeElement).toBe(
-      screen.getByRole('region', { name: 'Your result' }),
-    )
+    // The score does not take the reader away from the last explanation.
+    expect(document.activeElement?.textContent).toContain('Reason a')
     expect(saved()).toEqual({ best: 0.8, attempts: 1 })
     expect(screen.getAllByText('Reason a')).toHaveLength(5)
     expect(screen.getByText('Good. Correct answers: 4 of 4')).toBeDefined()
     expect(screen.getByText('To review. Correct answers: 0 of 1')).toBeDefined()
-  })
-
-  it('announces one result, not one per question', async () => {
-    const user = show()
-    await answer(user, { q1: 'a', q2: 'a', q3: 'a', q4: 'a', q5: 'a' })
-    await submit(user)
-    expect(spoken()).toHaveLength(1)
+    expect(screen.queryByText(/also answer/)).toBeNull()
   })
 
   it('says what to review below the bar, with a way back for every objective', async () => {
     const user = show()
     await answer(user, { q1: 'b', q2: 'b', q3: 'a', q4: 'a', q5: 'b' })
-    await submit(user)
     expect(
       screen.getByText(/Review what you missed and take the quiz again/),
     ).toBeDefined()
@@ -136,18 +130,15 @@ describe('Quiz', () => {
   it('can be taken again without losing the best score', async () => {
     const user = show()
     await answer(user, { q1: 'a', q2: 'a', q3: 'a', q4: 'a', q5: 'a' })
-    await submit(user)
     await user.click(
       screen.getByRole('button', { name: 'Take the quiz again' }),
     )
     expect(document.activeElement).toBe(
       screen.getByRole('heading', { name: 'Question q1?' }),
     )
-    for (const radio of screen.getAllByRole('radio'))
-      expect(radio.getAttribute('aria-checked')).toBe('false')
+    expect(document.body.textContent).not.toMatch(/Reason|correct, /)
 
     await answer(user, { q1: 'b', q2: 'b', q3: 'b', q4: 'b', q5: 'b' })
-    await submit(user)
     expect(
       screen.getByText(/stays done because of your best score, 100%/),
     ).toBeDefined()

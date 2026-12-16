@@ -11,7 +11,11 @@ import { LOCALES } from '@/lib/i18n/constants'
 import type { Locale } from '@/lib/i18n/types'
 import { progressStore } from '@/lib/progress/store'
 import { stubPopover } from '@/lib/testing/browser-stubs'
-import { examCourse, fixtureCourse } from '@/lib/testing/fixture-course'
+import {
+  bankCourse,
+  examCourse,
+  fixtureCourse,
+} from '@/lib/testing/fixture-course'
 
 // The version Next.js uses in the app folder, instead of the one for pages/.
 vi.mock('next/dynamic', async () => {
@@ -73,6 +77,19 @@ describe('the page of an exam, before any script runs', () => {
     },
   )
 
+  it('says how a bank of questions and its situations work', () => {
+    const bank = bankCourse()
+    const { container } = render(
+      <ExamRules paper={examPaper(bank, bank.exam, 'en')} locale='en' />,
+    )
+    expect(container.textContent).toContain('The questions come in 2 groups')
+    expect(container.textContent).toContain(
+      'Each attempt takes 5 of the 10 questions there are',
+    )
+    // How many of each type an attempt has changes with the draw.
+    expect(container.textContent).toContain('There are two types of question')
+  })
+
   it.each(LOCALES)(
     'names no provider and shows no question in %s',
     async (locale) => {
@@ -106,11 +123,17 @@ describe('the practice exam on the page of its course', () => {
     )
   })
 
+  it('counts the questions of an attempt, not those of the bank', () => {
+    render(<CourseView course={bankCourse()} locale='en' />)
+    expect(screen.getByText(/^5 new questions/)).toBeDefined()
+    expect(screen.queryByText(/^10 new questions/)).toBeNull()
+  })
+
   it('changes with what the reader has done', () => {
     show()
     const { startExam, finishExam } = progressStore.getState()
     const key = { courseId: course.id, started: 1000 }
-    act(() => startExam(key, 'off'))
+    act(() => startExam(key, { clock: 'off', feedback: 'end' }))
     expect(link().textContent).toBe('Continue the exam')
     expect(screen.getByText(/haven’t submitted/)).toBeDefined()
     act(() =>
@@ -130,7 +153,10 @@ describe('the practice exam on the page of its course', () => {
     act(() =>
       progressStore
         .getState()
-        .startExam({ courseId: course.id, started: 1000 }, 'off'),
+        .startExam(
+          { courseId: course.id, started: 1000 },
+          { clock: 'off', feedback: 'end' },
+        ),
     )
     act(() => screen.getByRole('button', { name: 'Erase my progress' }).click())
     const dialog = await screen.findByRole('alertdialog')

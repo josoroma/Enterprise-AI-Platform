@@ -10,7 +10,8 @@ import type {
   TestsState,
 } from '@/lib/labs/prompt-tests/types'
 import { type Choices, holds } from '@/lib/labs/rules'
-import type { PromptTestsSpec, When } from '@/lib/labs/schema'
+import type { PromptTestsSpec } from '@/lib/labs/schema'
+import type { When } from '@/lib/labs/settings'
 
 type Rules = Pick<PromptTestsSpec, 'cases' | 'readable' | 'versions'>
 

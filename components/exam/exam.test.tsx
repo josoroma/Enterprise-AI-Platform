@@ -20,7 +20,7 @@ import { PROGRESS_KEY } from '@/lib/progress/constants'
 import { createProgressStore, progressStore } from '@/lib/progress/store'
 import { examProgress } from '@/lib/progress/utils'
 import { stubPopover } from '@/lib/testing/browser-stubs'
-import { examCourse } from '@/lib/testing/fixture-course'
+import { bankCourse, examCourse } from '@/lib/testing/fixture-course'
 
 const course = examCourse()
 const paperIn = (locale: Locale) => examPaper(course, course.exam, locale)
@@ -46,9 +46,14 @@ const keyHere = () => ({
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const heading = (name: string | RegExp) => screen.getByRole('heading', { name })
 
+const option = (name: string | RegExp) => screen.getByRole('checkbox', { name })
+const EXPLAIN = 'Explain each answer right away'
+
+/** An attempt that keeps every explanation for the end, like the real exam. */
 const start = async () => {
   const user = userEvent.setup()
   const page = show()
+  await user.click(option(EXPLAIN))
   await user.click(button('Start the exam'))
   return { user, page }
 }
@@ -193,6 +198,147 @@ describe('taking the exam', () => {
     expect(button('Pregunta 1, respondida, marcada para revisar')).toBeDefined()
     // Coming back to a page is no reason to move focus.
     expect(document.activeElement).toBe(document.body)
+  })
+})
+
+describe('an exam that explains each answer', () => {
+  const study = async () => {
+    const user = userEvent.setup()
+    const page = show()
+    await user.click(button('Start the exam'))
+    return { user, page }
+  }
+  const review = () =>
+    screen.getByRole('group', { name: 'Why, option by option' })
+
+  it('is what a reader gets without asking, and has no clock', async () => {
+    show()
+    const checked = (name: string | RegExp) =>
+      option(name).getAttribute('aria-checked')
+    expect([checked(EXPLAIN), checked(/clock/)]).toEqual(['true', 'false'])
+    act(() => option(EXPLAIN).click())
+    expect([checked(EXPLAIN), checked(/clock/)]).toEqual(['false', 'true'])
+    expect(screen.getByText(/You can change your answers/)).toBeDefined()
+    act(() => option(EXPLAIN).click())
+    act(() => button('Start the exam').click())
+    expect(screen.queryByRole('timer')).toBeNull()
+    expect(saved().attempt).toMatchObject({ feedback: 'instant', clock: 'off' })
+  })
+
+  it('says at once whether the answer is right, why, and where it is taught', async () => {
+    const { user } = await study()
+    await choose(user, false)
+    expect(screen.getByText('Not correct')).toBeDefined()
+    expect(document.activeElement).toBe(review())
+    expect(review().textContent).toContain('Reason a')
+    const lesson = order(1)[0]?.lessonId
+    expect(
+      screen.getByText(
+        lesson === 'watering' ? 'Watering' : 'Parts of a plant',
+        { exact: false },
+      ),
+    ).toBeDefined()
+
+    await user.click(button('Next'))
+    expect(screen.queryByText('Not correct')).toBeNull()
+    await choose(user, true)
+    expect(screen.getByText('Correct')).toBeDefined()
+    const map = within(screen.getByRole('toolbar', { name: 'All questions' }))
+    expect(map.getByRole('button', { name: 'Question 1, wrong' })).toBeDefined()
+    expect(map.getByRole('button', { name: 'Question 2, right' })).toBeDefined()
+    for (const count of ['Right: 1', 'Wrong: 1', 'Not answered: 3'])
+      expect(screen.getByText(count)).toBeDefined()
+    expect(screen.queryByText(/^Answered:/)).toBeNull()
+  })
+
+  it('keeps an explained answer, and shows it again without moving focus', async () => {
+    const { user, page } = await study()
+    await choose(user, false)
+    await user.click(button('Next'))
+    await user.click(button('Previous'))
+    expect(document.activeElement).toBe(heading('Question 1 of 5'))
+    expect(review()).toBeDefined()
+    expect(screen.queryByRole('button', { name: /^Choice/ })).toBeNull()
+    page.unmount()
+    show()
+    expect(review()).toBeDefined()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('lists what the explanations on the page cite, and only then', async () => {
+    const cited = paperIn('en')
+    const [first] = order(1)
+    const user = userEvent.setup()
+    show('en', {
+      ...cited,
+      sources: course.sources,
+      questions: cited.questions.map((question) => ({
+        ...question,
+        options: question.options.map((item) =>
+          question.id === first?.id && item.id === 'a'
+            ? { ...item, why: 'Reason a.[^botany]' }
+            : item,
+        ),
+      })),
+    })
+    await user.click(button('Start the exam'))
+    expect(screen.queryByText('Botany notes')).toBeNull()
+    await choose(user, true)
+    expect(screen.getByText('Botany notes')).toBeDefined()
+    expect(within(review()).getByRole('link').getAttribute('href')).toBe(
+      '#source-botany',
+    )
+    await user.click(button('Next'))
+    expect(screen.queryByText('Botany notes')).toBeNull()
+  })
+
+  it('gives the same result at the end', async () => {
+    const { user } = await study()
+    await takeExam(user, ['e1'])
+    expect(heading('4 of 5 correct, 80%')).toBeDefined()
+    expect(saved().history).toMatchObject([{ right: 4, total: 5 }])
+  })
+})
+
+describe('an exam with situations and more questions than it asks', () => {
+  const bank = bankCourse()
+  const paper = examPaper(bank, bank.exam, 'en')
+  const begin = async () => {
+    const user = userEvent.setup()
+    show('en', paper)
+    await user.click(button('Start the exam'))
+    return user
+  }
+
+  it('shows the situation of each question, with its code as code', async () => {
+    const user = await begin()
+    const items = attemptOrder(paper, 1)
+    expect(items).toHaveLength(5)
+    for (const [index, item] of items.entries()) {
+      const { title = '' } =
+        paper.scenarios.find(({ id }) => id === item.scenarioId) ?? {}
+      const region = screen.getByRole('region', { name: new RegExp(title) })
+      expect(region.textContent).not.toContain('`')
+      expect(region.querySelector('code')?.textContent).toBe(
+        item.scenarioId === 'market' ? 'sell' : undefined,
+      )
+      if (index < items.length - 1) await user.click(button('Next'))
+    }
+  })
+
+  it('grades the questions of the attempt, and names each situation in the review', async () => {
+    const user = await begin()
+    const items = attemptOrder(paper, 1)
+    for (const index of items.keys()) {
+      await choose(user, true)
+      if (index < items.length - 1) await user.click(button('Next'))
+    }
+    await submit(user)
+    expect(heading('5 of 5 correct, 100%')).toBeDefined()
+    const shown = paper.scenarios.flatMap(({ title }) =>
+      screen.queryAllByText(title),
+    )
+    expect(shown).toHaveLength(5)
   })
 })
 
@@ -419,6 +565,7 @@ describe('the clock', () => {
   }
   const startClock = () => {
     const page = show()
+    act(() => option(EXPLAIN).click())
     act(() => button('Start the exam').click())
     return page
   }
@@ -512,7 +659,10 @@ describe('the clock', () => {
     await tick(600)
     const there = await openTab()
     there.resetCourse(course.id)
-    there.startExam({ courseId: course.id, started: Date.now() }, 'shown')
+    there.startExam(
+      { courseId: course.id, started: Date.now() },
+      { clock: 'shown', feedback: 'end' },
+    )
     await hearOfIt()
     expect(left()).toBe('20:00')
     await tick(5)
@@ -534,7 +684,8 @@ describe('the clock', () => {
 
   it('can be left out', async () => {
     show()
-    act(() => screen.getByRole('checkbox').click())
+    act(() => option(EXPLAIN).click())
+    act(() => option(/clock/).click())
     act(() => button('Start the exam').click())
     expect(screen.queryByRole('timer')).toBeNull()
     expect(screen.queryByRole('button', { name: /clock/ })).toBeNull()
@@ -582,6 +733,7 @@ describe('the dialog that opens when time runs out', () => {
   /** Takes focus to a button of the question and waits for the dialog. */
   const runOut = async (focused: string | RegExp) => {
     show()
+    act(() => option(EXPLAIN).click())
     act(() => button('Start the exam').click())
     act(() => button(focused).focus())
     await tick(20 * 60 * 1000)
@@ -668,7 +820,10 @@ describe('two tabs on the same exam', () => {
     await takeExam(user)
     await user.click(button('Take the exam again'))
     const there = await openTab()
-    there.startExam({ courseId: course.id, started: Date.now() }, 'off')
+    there.startExam(
+      { courseId: course.id, started: Date.now() },
+      { clock: 'off', feedback: 'end' },
+    )
     await hearOfIt()
     expect(heading('Question 1 of 5')).toBeDefined()
     await submit(user)

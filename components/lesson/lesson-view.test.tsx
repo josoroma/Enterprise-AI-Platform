@@ -86,9 +86,10 @@ describe.each(LOCALES)('LessonView in %s', (locale) => {
       expect(html).toContain(`id="question-${question.id}-prompt"`)
       expect(text).toContain(question.prompt[locale])
     }
-    expect(html.match(/role="radio"/g)).toHaveLength(
-      questions(lesson).length * 4,
+    const options = words(html).match(
+      locale === 'es' ? /Opción [a-d]/g : /Choice [a-d]/g,
     )
+    expect(options).toHaveLength(questions(lesson).length * 4)
     expect(text).not.toContain(locale === 'es' ? 'Motivo a' : 'Reason a')
   })
 
@@ -234,6 +235,18 @@ describe('LessonView with everything a lesson can hold', () => {
                     ],
                   },
                   {
+                    kind: 'code',
+                    caption: {
+                      es: 'El archivo `riego`',
+                      en: 'The file `water`',
+                    },
+                    code: {
+                      es: 'riego:\n  litros: 2 # por **día**',
+                      en: 'water:\n  liters: 2 # a **day**',
+                    },
+                    highlight: [2],
+                  },
+                  {
                     kind: 'figure',
                     figure: 'token-journey',
                     caption: { es: 'El `viaje`', en: 'The `journey`' },
@@ -256,6 +269,13 @@ describe('LessonView with everything a lesson can hold', () => {
     expect(html).toMatch(/<caption[^>]*>Water per day<\/caption>/)
     expect(html).toMatch(/<th scope="row"[^>]*>Cactus<\/th>/)
     expect(html).toContain('<figure>The journey</figure>')
+  })
+
+  it('shows code as typed, and says which lines are highlighted', () => {
+    const code = /<pre[^>]*>(?<code>.*?)<\/pre>/s.exec(html)?.groups?.code
+    const shown = code?.replaceAll(/<[^>]*>/g, '')
+    expect(shown).toBe('water:\nHighlighted line:   liters: 2 # a **day**\n')
+    expect(words(html)).toContain('The file water')
   })
 
   it('goes on to the next written lesson', () => {

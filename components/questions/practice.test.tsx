@@ -27,11 +27,11 @@ const show = () => {
       locale='es'
     />,
   )
-  const form = screen
+  const item = screen
     .getByRole('heading', { name: '¿Pregunta p2?' })
-    .closest('form')
-  if (!form) throw new Error('The question is not in a form')
-  return { user: userEvent.setup(), question: within(form) }
+    .closest('li')
+  if (!item) throw new Error('The question is not in the list')
+  return { user: userEvent.setup(), question: within(item) }
 }
 
 describe('Practice', () => {
@@ -42,7 +42,6 @@ describe('Practice', () => {
     expect(screen.getByText('Respondidas bien: 0 de 4')).toBeDefined()
 
     await user.click(question.getByText('Opción b'))
-    await user.click(question.getByRole('button', { name: 'Comprobar' }))
     expect(saved()).toEqual({ p2: 'wrong' })
     expect(screen.getByText('Respondidas bien: 0 de 4')).toBeDefined()
 
@@ -50,7 +49,6 @@ describe('Practice', () => {
       question.getByRole('button', { name: 'Intentar otra vez' }),
     )
     await user.click(question.getByText('Opción a'))
-    await user.click(question.getByRole('button', { name: 'Comprobar' }))
     expect(saved()).toEqual({ p2: 'right' })
     expect(screen.getByText('Respondidas bien: 1 de 4')).toBeDefined()
     expect(question.getByText(/Ya la respondió bien/)).toBeDefined()
@@ -59,12 +57,10 @@ describe('Practice', () => {
   it('keeps the solved mark after a later miss', async () => {
     const { user, question } = show()
     await user.click(question.getByText('Opción a'))
-    await user.click(question.getByRole('button', { name: 'Comprobar' }))
     await user.click(
       question.getByRole('button', { name: 'Intentar otra vez' }),
     )
     await user.click(question.getByText('Opción b'))
-    await user.click(question.getByRole('button', { name: 'Comprobar' }))
     expect(question.getByText('Incorrecto')).toBeDefined()
     expect(screen.getByText('Respondidas bien: 1 de 4')).toBeDefined()
     expect(question.getByText(/Ya la respondió bien/)).toBeDefined()
@@ -78,14 +74,14 @@ describe('Practice', () => {
     expect(hint?.open).toBe(true)
 
     await user.click(question.getByText('Opción a'))
-    await user.click(question.getByRole('button', { name: 'Comprobar' }))
     expect(question.queryByText('Ver una pista')).toBeNull()
   })
 
   it('answers each question on its own', async () => {
     const { user, question } = show()
     await user.click(question.getByText('Opción a'))
-    await user.click(question.getByRole('button', { name: 'Comprobar' }))
-    expect(screen.getAllByRole('button', { name: 'Comprobar' })).toHaveLength(3)
+    expect(screen.getAllByText('Correcto')).toHaveLength(1)
+    expect(screen.getAllByText('Opción a')).toHaveLength(4)
+    expect(screen.getAllByText('Motivo a')).toHaveLength(1)
   })
 })

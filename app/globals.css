@@ -55,6 +55,23 @@
   --text-5xl: min(3rem, 12cqi);
   --text-6xl: min(3.75rem, 12cqi);
   --text-7xl: min(4.5rem, 12cqi);
+  /* An explanation arrives from the answer above it, and its sign lands. */
+  --animate-reveal: reveal 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --animate-pop: pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
 }
 
 @layer base {
@@ -121,6 +138,7 @@
     *,
     ::before,
     ::after {
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

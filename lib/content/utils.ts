@@ -56,6 +56,7 @@ const blockTexts = (block: Block): Localized[] => {
     case 'table':
       return [block.caption, ...block.columns, ...block.rows.flat()]
     case 'figure':
+    case 'code':
       return [block.caption]
     case 'lab':
       return []

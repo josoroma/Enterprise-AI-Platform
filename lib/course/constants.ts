@@ -88,8 +88,8 @@ export const COURSE_TEXT = {
     en: 'The lessons of this module, in order, and links to keep learning.',
   },
   examDescription: {
-    es: 'Un examen de práctica con preguntas originales, repartidas según el peso de cada área, y un resultado por área al final.',
-    en: 'A practice exam with original questions, divided among the areas by weight, and a result for each area at the end.',
+    es: 'Un examen de práctica con preguntas originales, repartidas según el peso de cada área. Explica cada respuesta en cuanto usted la elige y termina con un resultado por área.',
+    en: 'A practice exam with original questions, divided among the areas by weight. It explains each answer as soon as you choose it, and ends with a result for each area.',
   },
   lessonDescription: {
     es: 'Una lección con ejemplos, un laboratorio para probar la idea y preguntas que explican cada respuesta.',
@@ -100,8 +100,8 @@ export const COURSE_TEXT = {
 /** The practice exam on the page of its course. */
 export const EXAM_OFFER_TEXT = {
   summary: {
-    es: '{total} preguntas nuevas de todo el curso, repartidas según el peso de cada área. Al entregar, verá su resultado por área y qué lecciones repasar.',
-    en: '{total} new questions on the whole course, divided among the areas by weight. When you submit, you’ll see your result for each area and which lessons to review.',
+    es: '{total} preguntas nuevas de todo el curso, repartidas según el peso de cada área. Cada respuesta se explica en cuanto usted la elige, y al entregar verá su resultado por área y qué lecciones repasar.',
+    en: '{total} new questions on the whole course, divided among the areas by weight. Each answer is explained as soon as you choose it, and when you submit you’ll see your result for each area and which lessons to review.',
   },
   open: {
     es: 'Tiene un intento sin entregar.',

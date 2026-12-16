@@ -237,3 +237,44 @@ export const examCourse = (): Course & Required<Pick<Course, 'exam'>> => {
     },
   }
 }
+
+/**
+ * The same exam as a bank: two exams of five questions, each question inside
+ * one of two situations.
+ */
+export const bankCourse = (): Course & Required<Pick<Course, 'exam'>> => {
+  const course = examCourse()
+  const half = course.exam.questions
+  return {
+    ...course,
+    exam: {
+      ...course.exam,
+      length: half.length,
+      scenarios: [
+        {
+          id: 'market',
+          title: { es: 'El puesto `A1` del mercado', en: 'Market stall `A1`' },
+          text: {
+            es: 'Un puesto anota sus ventas con `sell`.',
+            en: 'A stall writes down its sales with `sell`.',
+          },
+        },
+        {
+          id: 'school',
+          title: { es: 'La huerta de la escuela', en: 'The school garden' },
+          text: {
+            es: 'Veinte niños riegan por turnos.',
+            en: 'Twenty children take turns watering.',
+          },
+        },
+      ],
+      questions: ['market', 'school'].flatMap((scenario) =>
+        half.map((question) => ({
+          ...question,
+          id: `${scenario}-${question.id}`,
+          scenario,
+        })),
+      ),
+    },
+  }
+}

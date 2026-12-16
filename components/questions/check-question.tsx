@@ -1,8 +1,8 @@
 'use client'
 
 import { ScriptNotice } from '@/components/layout/script-notice'
-import { QuestionActions } from '@/components/questions/question-actions'
 import { QuestionCard } from '@/components/questions/question-card'
+import { Button } from '@/components/ui/button'
 import { CheckIcon } from '@/components/ui/check-icon'
 import { useCheckQuestion } from '@/hooks/use-check-question'
 import type { Question, Source, Term } from '@/lib/content/schema'
@@ -24,13 +24,9 @@ export const CheckQuestion = ({
   sources,
   locale,
 }: CheckQuestionProps) => {
-  const { chosen, phase, promptRef, resultRef, onChoose, onSubmit, onRetry } =
-    useCheckQuestion(question)
+  const { chosen, isAnswered, onChoose, onRetry } = useCheckQuestion(question)
   return (
-    <form
-      onSubmit={onSubmit}
-      className='rounded-3xl border bg-card px-5 py-5 text-card-foreground sm:px-7 sm:py-6'
-    >
+    <div className='rounded-3xl border bg-card px-5 py-5 text-card-foreground sm:px-7 sm:py-6'>
       <p className='mb-3 flex items-center gap-2 text-sm font-medium text-signal'>
         <CheckIcon className='size-4' />
         {QUESTION_TEXT.check[locale]}
@@ -42,18 +38,14 @@ export const CheckQuestion = ({
         sources={sources}
         locale={locale}
         chosen={chosen}
-        phase={phase}
-        promptRef={promptRef}
-        resultRef={resultRef}
+        isAnswered={isAnswered}
         onChoose={onChoose}
       />
-      <div className='mt-5'>
-        <QuestionActions
-          answered={phase === 'answered'}
-          locale={locale}
-          onRetry={onRetry}
-        />
-      </div>
-    </form>
+      {isAnswered ? (
+        <Button variant='outline' className='mt-5' onClick={onRetry}>
+          {QUESTION_TEXT.retry[locale]}
+        </Button>
+      ) : null}
+    </div>
   )
 }

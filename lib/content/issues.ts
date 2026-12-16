@@ -19,8 +19,12 @@ import type { Localized } from '@/lib/i18n/types'
 import { labIssues } from '@/lib/labs/issues'
 import type { LabSpec } from '@/lib/labs/schema'
 
+const scenarioTexts = ({ scenarios = [] }: Exam): Localized[] =>
+  scenarios.flatMap(({ title, text }) => [title, text])
+
 const examTexts = (exam: Exam): Localized[] => [
   exam.title,
+  ...scenarioTexts(exam),
   ...exam.questions.flatMap(questionTexts),
 ]
 
@@ -104,7 +108,7 @@ const textsWithoutCitations = (lesson: Lesson): Localized[] => [
   ...lesson.sections.flatMap((section) => [
     section.title,
     ...section.blocks.flatMap((block) =>
-      block.kind === 'figure' ? [block.caption] : [],
+      block.kind === 'figure' || block.kind === 'code' ? [block.caption] : [],
     ),
   ]),
   ...lesson.flashcards.flatMap((card) => [card.front, card.back]),
@@ -224,6 +228,23 @@ const lessonIssues = (lesson: Lesson, course: Course): string[] => {
   return issues.map((issue) => `${course.id}/${lesson.id}: ${issue}`)
 }
 
+/** With situations, every question is in one and every one has questions. */
+const scenarioIssues = ({ scenarios = [], questions }: Exam): string[] => {
+  const known = scenarios.map(({ id }) => id)
+  const used = new Set(questions.map(({ scenario }) => scenario))
+  return [
+    ...duplicates(known).map((id) => `Repeated scenario id ${id}`),
+    ...known
+      .filter((id) => !used.has(id))
+      .map((id) => `No question is about scenario ${id}`),
+    ...questions
+      .filter(({ scenario }) =>
+        scenario ? !known.includes(scenario) : known.length > 0,
+      )
+      .map(({ id }) => `Question ${id} needs a scenario of the exam`),
+  ]
+}
+
 /**
  * The exam's own checks. Only explanations cite: the reader sees a prompt and
  * its options before there is a list of sources on the page.
@@ -249,6 +270,7 @@ const examIssues = (exam: Exam, course: Course): string[] => {
     ),
     ...hiddenCitations([
       exam.title,
+      ...scenarioTexts(exam),
       ...exam.questions.flatMap((question) => [
         question.prompt,
         ...question.options.map((option) => option.text),
@@ -264,6 +286,7 @@ const examIssues = (exam: Exam, course: Course): string[] => {
       .map(
         ({ id, lesson }) => `Question ${id} names an unknown lesson ${lesson}`,
       ),
+    ...scenarioIssues(exam),
   ]
   if (areas.length === 0) return [...issues, 'An exam needs a blueprint']
 
@@ -272,14 +295,20 @@ const examIssues = (exam: Exam, course: Course): string[] => {
       .filter((question) => !areaOf.has(question.task))
       .map(({ id, task }) => `Question ${id} names an unknown task ${task}`),
   )
-  const expected = questionsPerArea(exam.questions.length, areas)
+  // A bank of questions is made of whole exams, each one with its own weights.
+  const length = exam.length ?? ids.length
+  const exams = ids.length / length
+  if (!Number.isInteger(exams))
+    issues.push(`${ids.length} questions do not make whole exams of ${length}`)
+  const expected = questionsPerArea(length, areas)
   for (const { id, weight } of areas) {
     const found = exam.questions.filter(
       (question) => areaOf.get(question.task) === id,
     ).length
-    if (found !== expected[id])
+    const needed = (expected[id] ?? 0) * exams
+    if (found !== needed)
       issues.push(
-        `Area ${id} has ${found} questions and needs ${expected[id]} of ${ids.length} for its ${weight}%`,
+        `Area ${id} has ${found} questions and needs ${needed} of ${ids.length} for its ${weight}%`,
       )
   }
   return issues

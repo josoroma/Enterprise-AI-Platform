@@ -120,3 +120,16 @@ describe('RichText', () => {
     )
   })
 })
+
+it('keeps a flag in one line, and copies as it was typed', () => {
+  const typed = 'claude -p --max-turns 5'
+  const { container } = render(
+    <RichText text={`Use \`${typed}\`.`} terms={[]} sources={[]} locale='en' />,
+  )
+  const whole = container.querySelectorAll('code .whitespace-nowrap')
+  expect([...whole].map((word) => word.textContent)).toEqual([
+    '-p',
+    '--max-turns',
+  ])
+  expect(container.querySelector('code')?.textContent).toBe(typed)
+})

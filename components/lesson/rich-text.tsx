@@ -1,4 +1,5 @@
 import { Citation } from '@/components/lesson/citation'
+import { CodeWords } from '@/components/lesson/code-words'
 import { TermPopover } from '@/components/lesson/term-popover'
 import type { Source, Term } from '@/lib/content/schema'
 import { parseRichText } from '@/lib/content/utils'
@@ -34,7 +35,7 @@ export const RichText = ({ text, terms, sources, locale }: RichTextProps) =>
             key={index}
             className='rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-foreground'
           >
-            {node.text}
+            <CodeWords text={node.text} />
           </code>
         )
       case 'term': {

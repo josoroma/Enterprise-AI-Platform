@@ -139,6 +139,84 @@ const RetentionTimelineLab = dynamic(() =>
     (file) => file.RetentionTimelineLab,
   ),
 )
+const MessageLoopLab = dynamic(() =>
+  import('@/components/labs/message-loop-lab').then(
+    (file) => file.MessageLoopLab,
+  ),
+)
+const ResearchTeamLab = dynamic(() =>
+  import('@/components/labs/research-team-lab').then(
+    (file) => file.ResearchTeamLab,
+  ),
+)
+const ToolCheckpointLab = dynamic(() =>
+  import('@/components/labs/tool-checkpoint-lab').then(
+    (file) => file.ToolCheckpointLab,
+  ),
+)
+const SessionTreeLab = dynamic(() =>
+  import('@/components/labs/session-tree-lab').then(
+    (file) => file.SessionTreeLab,
+  ),
+)
+const ToolRouterLab = dynamic(() =>
+  import('@/components/labs/tool-router-lab').then(
+    (file) => file.ToolRouterLab,
+  ),
+)
+const ErrorReportLab = dynamic(() =>
+  import('@/components/labs/error-report-lab').then(
+    (file) => file.ErrorReportLab,
+  ),
+)
+const ConfigScopeLab = dynamic(() =>
+  import('@/components/labs/config-scope-lab').then(
+    (file) => file.ConfigScopeLab,
+  ),
+)
+const CodeExplorerLab = dynamic(() =>
+  import('@/components/labs/code-explorer-lab').then(
+    (file) => file.CodeExplorerLab,
+  ),
+)
+const ContextWindowLab = dynamic(() =>
+  import('@/components/labs/context-window-lab').then(
+    (file) => file.ContextWindowLab,
+  ),
+)
+const CommandRunLab = dynamic(() =>
+  import('@/components/labs/command-run-lab').then(
+    (file) => file.CommandRunLab,
+  ),
+)
+const ReviewFindingsLab = dynamic(() =>
+  import('@/components/labs/review-findings-lab').then(
+    (file) => file.ReviewFindingsLab,
+  ),
+)
+const SchemaFormLab = dynamic(() =>
+  import('@/components/labs/schema-form-lab').then(
+    (file) => file.SchemaFormLab,
+  ),
+)
+const RetryLoopLab = dynamic(() =>
+  import('@/components/labs/retry-loop-lab').then((file) => file.RetryLoopLab),
+)
+const BatchPlannerLab = dynamic(() =>
+  import('@/components/labs/batch-planner-lab').then(
+    (file) => file.BatchPlannerLab,
+  ),
+)
+const ReviewPassesLab = dynamic(() =>
+  import('@/components/labs/review-passes-lab').then(
+    (file) => file.ReviewPassesLab,
+  ),
+)
+const ConfidenceReviewLab = dynamic(() =>
+  import('@/components/labs/confidence-review-lab').then(
+    (file) => file.ConfidenceReviewLab,
+  ),
+)
 
 /**
  * Loads the lab a lesson asks for, and none of the others. There is no Suspense
@@ -212,6 +290,38 @@ export const LabHost = ({ lab, locale }: LabHostProps) => (
     )}
     {lab.id === 'retention-timeline' && (
       <RetentionTimelineLab spec={lab} locale={locale} />
+    )}
+    {lab.id === 'message-loop' && <MessageLoopLab spec={lab} locale={locale} />}
+    {lab.id === 'research-team' && (
+      <ResearchTeamLab spec={lab} locale={locale} />
+    )}
+    {lab.id === 'tool-checkpoint' && (
+      <ToolCheckpointLab spec={lab} locale={locale} />
+    )}
+    {lab.id === 'session-tree' && <SessionTreeLab spec={lab} locale={locale} />}
+    {lab.id === 'tool-router' && <ToolRouterLab spec={lab} locale={locale} />}
+    {lab.id === 'error-report' && <ErrorReportLab spec={lab} locale={locale} />}
+    {lab.id === 'config-scope' && <ConfigScopeLab spec={lab} locale={locale} />}
+    {lab.id === 'code-explorer' && (
+      <CodeExplorerLab spec={lab} locale={locale} />
+    )}
+    {lab.id === 'context-window' && (
+      <ContextWindowLab spec={lab} locale={locale} />
+    )}
+    {lab.id === 'command-run' && <CommandRunLab spec={lab} locale={locale} />}
+    {lab.id === 'review-findings' && (
+      <ReviewFindingsLab spec={lab} locale={locale} />
+    )}
+    {lab.id === 'schema-form' && <SchemaFormLab spec={lab} locale={locale} />}
+    {lab.id === 'retry-loop' && <RetryLoopLab spec={lab} locale={locale} />}
+    {lab.id === 'batch-planner' && (
+      <BatchPlannerLab spec={lab} locale={locale} />
+    )}
+    {lab.id === 'review-passes' && (
+      <ReviewPassesLab spec={lab} locale={locale} />
+    )}
+    {lab.id === 'confidence-review' && (
+      <ConfidenceReviewLab spec={lab} locale={locale} />
     )}
   </>
 )

@@ -62,18 +62,18 @@ const row = (id: string) => {
 }
 
 describe('a question with one right answer', () => {
-  it('explains every option after a right answer and takes focus there', async () => {
+  it('explains every option as soon as one is chosen, and takes focus there', async () => {
     const user = show(single)
-    expect(screen.getByRole('radiogroup', { name: 'Which one?' })).toBeDefined()
+    expect(screen.getByRole('group', { name: 'Which one?' })).toBeDefined()
+    expect(document.body.textContent).not.toMatch(/Reason|Correct/)
     await user.click(screen.getByText('Choice a'))
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
 
     expect(screen.getByText('Correct').closest('[aria-live]')).not.toBeNull()
     expect(document.activeElement).toBe(review())
     expect(row('a').textContent).toContain('Right option, your answer')
     for (const id of ['a', 'b', 'c', 'd'])
       expect(row(id).textContent).toContain(`Reason ${id}`)
-    expect(screen.queryByRole('radio')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Choice/ })).toBeNull()
   })
 
   it('brings a result taller than the window into view from its first line', async () => {
@@ -82,100 +82,93 @@ describe('a question with one right answer', () => {
     height.mockReturnValue(window.innerHeight * 2)
     const user = show(single)
     await user.click(screen.getByText('Choice a'))
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'start' })
     expect(scroll.mock.contexts).toEqual([review()])
     vi.restoreAllMocks()
   })
 
-  it('shows which option was right after a wrong answer', async () => {
+  it('says why the choice was wrong first, and then which one was right', async () => {
     const user = show(single)
-    await user.click(screen.getByText('Choice b'))
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
+    await user.click(screen.getByText('Choice c'))
 
     expect(screen.getByText('Not correct')).toBeDefined()
-    expect(row('b').textContent).toContain('Wrong option, your answer')
-    expect(row('a').textContent).toContain('Right option')
-    expect(row('a').textContent).not.toContain('your answer')
+    const [mine, right] = within(review()).getAllByRole('listitem')
+    expect(mine?.textContent).toBe('Wrong option, your answerChoice cReason c')
+    expect(right?.textContent).toBe('Right optionChoice aReason a')
   })
 
   it('clears the answer on a retry and goes back to the question', async () => {
     const user = show(single)
     await user.click(screen.getByText('Choice b'))
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(document.activeElement).toBe(
       screen.getByRole('heading', { name: 'Which one?' }),
     )
     expect(screen.queryByText('Not correct')).toBeNull()
-    for (const radio of screen.getAllByRole('radio'))
-      expect(radio.getAttribute('aria-checked')).toBe('false')
+    expect(screen.getAllByRole('button', { name: /^Choice/ })).toHaveLength(4)
   })
 
-  it('asks for a choice before giving a result', async () => {
-    const user = show(single)
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
-    const message = screen.getByText('Choose an option to see the result.')
-    expect(message.closest('[aria-live="polite"]')).not.toBeNull()
-    await user.click(screen.getByText('Choice a'))
-    expect(screen.queryByText('Choose an option to see the result.')).toBeNull()
-  })
-
-  it('works with the keyboard alone', async () => {
+  it('gives nothing away to a reader who moves by keyboard', async () => {
     const user = show(single)
     await user.tab()
-    await user.keyboard(' ')
-    const [first, second] = screen.getAllByRole('radio')
-    expect(first?.getAttribute('aria-checked')).toBe('true')
-    await user.keyboard('{ArrowDown}')
-    expect(second?.getAttribute('aria-checked')).toBe('true')
+    await user.keyboard('{ArrowDown}{ArrowDown}')
+    await user.tab()
+    expect(document.body.textContent).not.toMatch(/Reason|Correct/)
+    const [, second] = screen.getAllByRole('button')
+    expect(document.activeElement).toBe(second)
+
     await user.keyboard('{Enter}')
     expect(document.activeElement).toBe(review())
     await user.tab()
     await user.keyboard('{Enter}')
-    expect(screen.getAllByRole('radio')).toHaveLength(4)
+    expect(screen.getAllByRole('button', { name: /^Choice/ })).toHaveLength(4)
   })
 })
 
 describe('a question with several right answers', () => {
-  it('says how many to choose and keeps count', async () => {
+  it('says how many to choose and answers with the last one', async () => {
     const user = show(multiple)
     const group = screen.getByRole('group', { name: 'Which two?' })
     const help = document.getElementById(
       group.getAttribute('aria-describedby') ?? '',
     )
-    expect(help?.textContent).toBe('Options chosen: 0 of 2')
+    expect(help?.textContent).toBe(
+      'The result appears with the last option. Options chosen: 0 of 2',
+    )
     await user.click(screen.getByText('Choice a'))
-    expect(help?.textContent).toBe('Options chosen: 1 of 2')
+    expect(help?.textContent).toContain('Options chosen: 1 of 2')
+    expect(document.body.textContent).not.toMatch(/Reason|Correct/)
 
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
-    expect(
-      screen.getByText('Choose 2 options to see the result. You have 1 now.'),
-    ).toBeDefined()
+    await user.click(screen.getByText('Choice c'))
+    expect(screen.getByText('Correct')).toBeDefined()
   })
 
-  it('says it out loud when the reader chose too many', async () => {
+  it('lets the reader change their mind before the last one', async () => {
     const user = show(multiple)
-    for (const id of ['a', 'b', 'c'])
-      await user.click(screen.getByText(`Choice ${id}`))
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
-    const message = screen.getByText(/You have 3 now/)
-    expect(message.closest('[aria-live="polite"]')).not.toBeNull()
+    await user.click(screen.getByText('Choice b'))
+    await user.click(screen.getByText('Choice b'))
+    await user.click(screen.getByText('Choice a'))
+    expect(document.body.textContent).not.toMatch(/Reason/)
+    await user.click(screen.getByText('Choice c'))
+    expect(screen.getByText('Correct')).toBeDefined()
   })
 
   it('needs the exact set', async () => {
     const user = show(multiple)
     await user.click(screen.getByText('Choice a'))
     await user.click(screen.getByText('Choice b'))
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(screen.getByText('Not correct')).toBeDefined()
     expect(row('c').textContent).toContain('Right option')
+    // What was chosen, what was missed, then the rest.
+    const marks = within(review())
+      .getAllByRole('listitem')
+      .map((item) => item.textContent?.includes('your answer'))
+    expect(marks).toEqual([true, true, false, false, false])
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     await user.click(screen.getByText('Choice a'))
     await user.click(screen.getByText('Choice c'))
-    await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(screen.getByText('Correct')).toBeDefined()
   })
 
@@ -189,9 +182,7 @@ describe('a question with several right answers', () => {
     for (const box of right) {
       box.focus()
       await user.keyboard(' ')
-      expect(box.getAttribute('aria-checked')).toBe('true')
     }
-    await user.keyboard('{Enter}')
     expect(screen.getByText('Correct')).toBeDefined()
     expect(document.activeElement).toBe(review())
   })

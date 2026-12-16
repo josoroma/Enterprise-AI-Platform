@@ -49,7 +49,7 @@ export const CourseView = ({ course, locale }: CourseViewProps) => {
           courseId={course.id}
           title={course.exam.title[locale]}
           path={localePath(examPath(course.id), locale)}
-          total={course.exam.questions.length}
+          total={course.exam.length ?? course.exam.questions.length}
           locale={locale}
         />
       ) : null}

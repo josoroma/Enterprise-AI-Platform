@@ -1,11 +1,13 @@
 # Glossary
 
-The Spanish form to use for each English term. The exam is offered in both languages, and AWS's Spanish pages do not always agree with each other, so a reader may meet a different word from ours.
+The Spanish form to use for each English term. The first table is for every course. The last section adds the words of the Claude course.
+
+The AWS exam is offered in both languages, and AWS's Spanish pages do not always agree with each other, so a reader may meet a different word from ours.
 
 - Use the form in "Our Spanish form", every time.
 - On first use in a lesson, give both languages: "ventana de contexto (context window)" in Spanish, "context window (ventana de contexto)" in English.
 - When "Variants AWS uses" names the guide, mention that variant once, next to our form. The exam may use it.
-- Names of AWS services and features stay in English: Amazon Bedrock Guardrails, Amazon SageMaker Model Cards.
+- Names of services and features stay in English: Amazon Bedrock Guardrails, Amazon SageMaker Model Cards, Claude Code, Message Batches API.
 
 Where each variant was read, on December 15, 2026:
 
@@ -185,3 +187,57 @@ Where each variant was read, on December 15, 2026:
 | word filter                                       | filtro de palabras                                                      |                                                                                                                                        |                                                                                                                                                                     |
 | workflow                                          | flujo de trabajo                                                        |                                                                                                                                        |                                                                                                                                                                     |
 | zero-shot                                         | sin ejemplos (zero-shot)                                                | sin ejemplos de entrenamiento (guide, domain 3); aprendizaje de cero intentos (SageMaker); tiro cero (Bedrock)                         | The prompt has no examples and nobody trains the model. Say so on first use. Keep the English beside it: AWS pages disagree.                                        |
+
+## Words of the Claude course
+
+The exam is offered in English and Japanese only, read on December 16, 2026. Readers of the Spanish edition have to recognize each term in an English question, so its first use in a lesson gives the English too. Names that are code stay as they are written: `stop_reason`, `tool_choice`, `PreToolUse`, `.mcp.json`, `CLAUDE.md`.
+
+| English                     | Spanish                                      | Note                                                                         |
+| --------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| agentic loop                | bucle del agente (agentic loop)              |                                                                              |
+| tool use                    | uso de herramientas                          |                                                                              |
+| tool call                   | llamada a una herramienta                    |                                                                              |
+| stop reason                 | motivo de parada (`stop_reason`)             |                                                                              |
+| coordinator, subagent       | coordinador, subagente                       |                                                                              |
+| hub and spoke               | en estrella (hub and spoke)                  | everything passes through the center                                         |
+| brief (to a subagent)       | encargo                                      |                                                                              |
+| hook                        | hook                                         | «los hooks». First use: «una función que se ejecuta sola en un momento fijo» |
+| gate, prerequisite          | control previo, requisito previo             |                                                                              |
+| enforce                     | asegurar con código                          |                                                                              |
+| handoff                     | traspaso                                     |                                                                              |
+| escalate                    | pasar a una persona (escalate)               | not «escalar» alone                                                          |
+| prompt chaining             | encadenar prompts (prompt chaining)          |                                                                              |
+| session, resume, fork       | sesión, retomar, bifurcar (fork)             |                                                                              |
+| stale                       | desactualizado                               |                                                                              |
+| tool description            | descripción de la herramienta                |                                                                              |
+| retryable                   | que admite reintento (`isRetryable`)         |                                                                              |
+| scope                       | alcance (scope)                              | of a server, a file                                                          |
+| environment variable        | variable de entorno                          |                                                                              |
+| MCP server, resource        | servidor MCP, recurso (resource)             |                                                                              |
+| permission rule             | regla de permisos                            |                                                                              |
+| skill                       | skill                                        | «una skill», «las skills»                                                    |
+| slash command               | comando (`/nombre`)                          |                                                                              |
+| path rule, glob             | regla por ruta, patrón (glob)                |                                                                              |
+| plan mode                   | modo plan (plan mode)                        |                                                                              |
+| direct execution            | hacerlo directamente (direct execution)      |                                                                              |
+| pull request                | pull request                                 | «la pull request»                                                            |
+| continuous integration (CI) | integración continua (CI)                    |                                                                              |
+| finding (of a review)       | hallazgo                                     |                                                                              |
+| false positive              | falsa alarma (false positive)                |                                                                              |
+| few-shot prompting          | unos pocos ejemplos (few-shot)               |                                                                              |
+| structured output           | salida estructurada (structured output)      |                                                                              |
+| schema, field, required     | esquema, campo, obligatorio                  |                                                                              |
+| nullable                    | que admite `null` (nullable)                 |                                                                              |
+| validation, retry           | validación, reintento                        |                                                                              |
+| batch                       | lote (batch)                                 |                                                                              |
+| SLA, deadline               | plazo                                        | say «SLA» once                                                               |
+| context window              | ventana de contexto (context window)         |                                                                              |
+| case facts                  | datos del caso (case facts)                  |                                                                              |
+| lost in the middle          | perdido en el medio (lost in the middle)     |                                                                              |
+| scratchpad file             | archivo de notas (scratchpad)                |                                                                              |
+| manifest                    | manifiesto (manifest)                        |                                                                              |
+| confidence                  | confianza                                    |                                                                              |
+| calibrate, labeled set      | calibrar, conjunto etiquetado                |                                                                              |
+| stratified sampling         | muestreo estratificado (stratified sampling) |                                                                              |
+| provenance                  | procedencia (provenance)                     |                                                                              |
+| human in the loop           | revisión humana                              |                                                                              |

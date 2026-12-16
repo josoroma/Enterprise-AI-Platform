@@ -72,20 +72,28 @@ export const scrollBlock = (
   windowHeight: number,
 ): 'start' | 'nearest' => (height < windowHeight * 0.75 ? 'nearest' : 'start')
 
-/** Every option with its mark, in the order the reader saw them. */
+/**
+ * Every option with its mark. What the reader chose comes first, since that is
+ * the why they want to read, then what was right, then the rest.
+ */
 export const reviewOptions = (
   question: ShownQuestion,
   chosen: string[],
-): ReviewedOption[] =>
-  shuffledOptions(question).map((option) => {
-    const isChosen = chosen.includes(option.id)
-    if (option.correct) return { option, chosen: isChosen, mark: 'right' }
-    return {
-      option,
-      chosen: isChosen,
-      mark: isChosen ? 'wrong-choice' : 'wrong',
-    }
-  })
+): ReviewedOption[] => {
+  const rank = ({ chosen, mark }: ReviewedOption) =>
+    chosen ? 0 : mark === 'right' ? 1 : 2
+  return shuffledOptions(question)
+    .map((option): ReviewedOption => {
+      const isChosen = chosen.includes(option.id)
+      if (option.correct) return { option, chosen: isChosen, mark: 'right' }
+      return {
+        option,
+        chosen: isChosen,
+        mark: isChosen ? 'wrong-choice' : 'wrong',
+      }
+    })
+    .toSorted((a, b) => rank(a) - rank(b))
+}
 
 /** Positions, from 1, of the questions that still need an answer. */
 export const unansweredPositions = (

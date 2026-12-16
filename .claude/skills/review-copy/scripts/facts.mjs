@@ -1,4 +1,4 @@
-// Checks that editing copy did not change its numbers, dates, AWS names,
+// Checks that editing copy did not change its numbers, dates, company names,
 // citations, term links, {slots}, code, ids or right answers.
 // Usage: node facts.mjs save|compare <file.ts>
 import { createHash } from 'node:crypto'
@@ -25,7 +25,7 @@ const PROTECTED = [
   ['term', /\[\[[a-z0-9-]+(?=\|)/g],
   ['code', /`[^`]+`/g],
   ['slot', /\{\w+\}/g],
-  ['name', /\b(?:AWS|Amazon)(?: [A-Z][\w-]*)*/g],
+  ['name', /\b(?:AWS|Amazon|Claude|Anthropic)(?: [A-Z][\w-]*)*/g],
   [
     'month',
     // "May" is also a verb, so it counts only before a day or a year.

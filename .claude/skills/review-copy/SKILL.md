@@ -1,6 +1,6 @@
 ---
 name: review-copy
-description: Edit course text in Spanish and English so it reads as if a person wrote it. Applies humanizer to the English and the writing rule's own list to the Spanish, and checks that numbers, dates, AWS names, citations, term links and answers did not change.
+description: Edit course text in Spanish and English so it reads as if a person wrote it. Applies humanizer to the English and the writing rule's own list to the Spanish, and checks that numbers, dates, product names, citations, term links and answers did not change.
 when_to_use: After writing or changing any reader-facing text, or when asked to humanize, edit or polish copy.
 argument-hint: '<file or folder>'
 ---
@@ -27,7 +27,7 @@ Read `.claude/rules/writing.md` and `docs/glossary.md`.
    node .claude/skills/review-copy/scripts/facts.mjs compare <file>
    ```
 
-   It fails if an id, number, month, AWS name, citation, term link, `{slot}`, code sample or right answer changed, or if two numbers in a text traded places. Explain each difference you keep, for example a number written out as a word. It cannot see a changed unit, a lost "not" or a weaker claim. Read the diff for those.
+   It fails if an id, number, month, product name, citation, term link, `{slot}`, code sample or right answer changed, or if two numbers in a text traded places. Explain each difference you keep, for example a number written out as a word. It cannot see a changed unit, a lost "not" or a weaker claim. Read the diff for those.
 
 7. Run `npx prettier --write` on the files you edited, then `npm run check`.
 

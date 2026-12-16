@@ -9,10 +9,12 @@ import { EXAM_TEXT } from '@/lib/exam/constants'
 import type { ItemState, MapItem } from '@/lib/exam/types'
 import { itemName } from '@/lib/exam/utils'
 import type { Locale } from '@/lib/i18n/types'
+import type { ExamAttempt } from '@/lib/progress/schema'
 
 type ExamMapProps = {
   items: MapItem[]
   counts: Record<ItemState | 'flagged', number>
+  feedback: ExamAttempt['feedback']
   currentId: string
   locale: Locale
   children: ReactNode
@@ -23,6 +25,7 @@ type ExamMapProps = {
 export const ExamMap = ({
   items,
   counts,
+  feedback,
   currentId,
   locale,
   children,
@@ -50,7 +53,7 @@ export const ExamMap = ({
         </ToolbarButton>
       ))}
     </Toolbar>
-    <ExamMarks counts={counts} locale={locale} />
+    <ExamMarks counts={counts} feedback={feedback} locale={locale} />
     {children}
   </section>
 )

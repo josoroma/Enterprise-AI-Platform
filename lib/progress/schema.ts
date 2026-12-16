@@ -24,6 +24,11 @@ export const ExamAttemptSchema = z.object({
   started: z.int().min(0).default(0),
   finished: z.boolean().default(false),
   clock: z.enum(['shown', 'hidden', 'off']).default('shown'),
+  /**
+   * Whether each answer is explained at once or all of them at the end. An
+   * attempt saved before version 3 has no choice in it, and nobody should wait.
+   */
+  feedback: z.enum(['instant', 'end']).default('instant'),
   /** The question on the page. Left out, the first one. */
   questionId: z.string().optional(),
   /** Chosen option ids, by question id. */

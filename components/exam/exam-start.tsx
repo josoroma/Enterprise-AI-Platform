@@ -12,6 +12,7 @@ import { formatTime } from '@/lib/format/utils'
 import type { Locale } from '@/lib/i18n/types'
 import { fillText } from '@/lib/i18n/utils'
 import type { ExamAttempt, ExamRecord } from '@/lib/progress/schema'
+import type { ExamSettings } from '@/lib/progress/types'
 
 type ExamStartProps = {
   minutes: number
@@ -22,7 +23,7 @@ type ExamStartProps = {
   history: ExamRecord[]
   headingRef: RefObject<HTMLHeadingElement | null>
   locale: Locale
-  onStart: (clock: ExamAttempt['clock']) => void
+  onStart: (settings: ExamSettings) => void
   onBack: () => void
 }
 
@@ -52,6 +53,18 @@ export const ExamStart = ({
         <ScriptNotice locale={locale} />
         {start.isReady ? (
           <div className='mt-8 grid justify-items-start gap-4 noscript:hidden'>
+            <div>
+              <label className='flex min-h-11 cursor-pointer items-center gap-3 font-medium'>
+                <Checkbox
+                  checked={start.instant}
+                  onCheckedChange={start.onInstantChange}
+                />
+                {EXAM_TEXT.useInstant[locale]}
+              </label>
+              <p className='max-w-[56ch] pl-8 leading-relaxed text-pretty'>
+                {EXAM_TEXT[start.instant ? 'instantHelp' : 'endHelp'][locale]}
+              </p>
+            </div>
             <label className='flex min-h-11 cursor-pointer items-center gap-3 font-medium'>
               <Checkbox
                 checked={start.timed}
@@ -83,7 +96,7 @@ export const ExamStart = ({
           </div>
         ) : (
           // As tall as the choice that takes its place, so nothing moves.
-          <p className='mt-8 min-h-27 leading-relaxed noscript:hidden'>
+          <p className='mt-8 min-h-55 leading-relaxed sm:min-h-48.5 noscript:hidden'>
             {EXAM_TEXT.looking[locale]}
           </p>
         )}

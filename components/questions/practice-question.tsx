@@ -1,8 +1,8 @@
 'use client'
 
 import { RichText } from '@/components/lesson/rich-text'
-import { QuestionActions } from '@/components/questions/question-actions'
 import { QuestionCard } from '@/components/questions/question-card'
+import { Button } from '@/components/ui/button'
 import { useCheckQuestion } from '@/hooks/use-check-question'
 import type { Question, Source, Term } from '@/lib/content/schema'
 import { cn } from '@/lib/design/cn'
@@ -30,11 +30,12 @@ export const PracticeQuestion = ({
   locale,
   onAnswer,
 }: PracticeQuestionProps) => {
-  const { chosen, phase, promptRef, resultRef, onChoose, onSubmit, onRetry } =
-    useCheckQuestion(question, onAnswer)
-  const answered = phase === 'answered'
+  const { chosen, isAnswered, onChoose, onRetry } = useCheckQuestion(
+    question,
+    onAnswer,
+  )
   return (
-    <form onSubmit={onSubmit}>
+    <div>
       <QuestionCard
         question={shownQuestion(question, locale)}
         number={number}
@@ -43,19 +44,17 @@ export const PracticeQuestion = ({
         sources={sources}
         locale={locale}
         chosen={chosen}
-        phase={phase}
-        promptRef={promptRef}
-        resultRef={resultRef}
+        isAnswered={isAnswered}
         onChoose={onChoose}
       />
-      <div className='mt-5 flex flex-wrap items-start gap-x-6 gap-y-3 sm:pl-14'>
-        <QuestionActions
-          answered={answered}
-          locale={locale}
-          onRetry={onRetry}
-        />
-        {question.hint && !answered ? (
-          <details className='min-w-0 flex-1 basis-60'>
+      <div className='mt-3 sm:pl-14'>
+        {isAnswered ? (
+          <Button variant='outline' className='mt-2' onClick={onRetry}>
+            {QUESTION_TEXT.retry[locale]}
+          </Button>
+        ) : null}
+        {question.hint && !isAnswered ? (
+          <details>
             <summary
               className={cn(
                 'inline-flex min-h-11 cursor-pointer list-none items-center rounded-sm [&::-webkit-details-marker]:hidden',
@@ -75,6 +74,6 @@ export const PracticeQuestion = ({
           </details>
         ) : null}
       </div>
-    </form>
+    </div>
   )
 }

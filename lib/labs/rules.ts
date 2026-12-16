@@ -1,9 +1,7 @@
-import type { When } from '@/lib/labs/schema'
+import type { Control, When } from '@/lib/labs/settings'
 
 /** The state each control is in, by the id of the control. */
 export type Choices = Record<string, string>
-
-type Control = { id: string; states: readonly string[] }
 
 export const holds = (when: When, choices: Choices): boolean =>
   Object.entries(when).every(([id, states]) => {

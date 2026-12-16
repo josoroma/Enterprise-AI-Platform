@@ -25,9 +25,6 @@ export type AnswerKey = {
 /** Chosen option ids, by question id. */
 export type Answers = Record<string, string[]>
 
-/** `missing`: the reader asked for the result before choosing enough. */
-export type QuestionPhase = 'choosing' | 'missing' | 'answered'
-
 export type ReviewedOption = {
   option: ShownOption
   chosen: boolean

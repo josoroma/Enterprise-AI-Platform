@@ -43,6 +43,14 @@ export const LESSON_TEXT = {
   courseMap: { es: 'Mapa del curso', en: 'Course map' },
 } satisfies Record<string, Localized>
 
+/** The longest word of code that a phone keeps in one line of a sentence. */
+export const LONGEST_WHOLE_CODE = 24
+
+export const CODE_TEXT = {
+  /** Read before a highlighted line, which the eye sees by its color. */
+  marked: { es: 'Línea resaltada: ', en: 'Highlighted line: ' },
+} satisfies Record<string, Localized>
+
 type CalloutTone = Extract<Block, { kind: 'callout' }>['tone']
 
 export const CALLOUT_TEXT = {

@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { useProgress } from '@/hooks/use-progress'
 import type { ExamPaper } from '@/lib/exam/types'
 import { knownAnswers } from '@/lib/exam/utils'
-import type { ExamAttempt } from '@/lib/progress/schema'
+import type { ExamSettings } from '@/lib/progress/types'
 import { examProgress, examStage } from '@/lib/progress/utils'
 import { scrollBlock } from '@/lib/questions/utils'
 
@@ -53,8 +53,8 @@ export const useExam = ({ courseId, questions }: ExamPaper) => {
     panelRef,
     headingRef,
     onMove,
-    onStart: (clock: ExamAttempt['clock']) =>
-      onMove(() => startExam({ courseId, started: Date.now() }, clock)),
+    onStart: (settings: ExamSettings) =>
+      onMove(() => startExam({ courseId, started: Date.now() }, settings)),
     onRestart: () => onMove(() => setLeft(attempt?.started ?? null)),
     onBack: () => onMove(() => setLeft(null)),
   }

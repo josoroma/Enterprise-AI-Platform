@@ -3,7 +3,6 @@
 import { ScriptNotice } from '@/components/layout/script-notice'
 import { QuestionCard } from '@/components/questions/question-card'
 import { QuizResult } from '@/components/questions/quiz-result'
-import { Button } from '@/components/ui/button'
 import { useQuiz } from '@/hooks/use-quiz'
 import type { Question, Source, Term } from '@/lib/content/schema'
 import { formatPercent } from '@/lib/format/utils'
@@ -36,11 +35,7 @@ export const Quiz = ({
   locale,
 }: QuizProps) => {
   const quiz = useQuiz(lessonKey, questions)
-  const { saved, grade, missing, announced, resultRef, promptRef } = quiz
-  const missingText = (positions: number[]) =>
-    positions.length > 0
-      ? fillText(QUIZ_TEXT.missing[locale], { numbers: positions.join(', ') })
-      : null
+  const { saved, grade, missing } = quiz
   return (
     <>
       <p className='mt-2 max-w-[68ch] leading-relaxed text-pretty'>
@@ -58,14 +53,10 @@ export const Quiz = ({
           : QUIZ_TEXT.unsaved[locale]}
       </p>
       <ScriptNotice locale={locale} />
-      <QuizResult
-        ref={resultRef}
-        grade={grade}
-        best={saved?.best ?? 0}
-        objectives={objectives}
-        locale={locale}
-      />
-      <ol className='mt-8 grid grid-cols-[minmax(0,1fr)] gap-12'>
+      <ol
+        key={quiz.round}
+        className='mt-8 grid grid-cols-[minmax(0,1fr)] gap-12'
+      >
         {questions.map((question, index) => (
           <li key={question.id}>
             <QuestionCard
@@ -75,34 +66,24 @@ export const Quiz = ({
               sources={sources}
               locale={locale}
               chosen={quiz.chosenFor(question)}
-              phase={quiz.phaseOf(question)}
-              announce={false}
-              promptRef={index === 0 ? promptRef : undefined}
+              isAnswered={quiz.isAnswered(question)}
               onChoose={(optionIds) => quiz.onChoose(question.id, optionIds)}
             />
           </li>
         ))}
       </ol>
-      <div className='mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 sm:pl-14 noscript:hidden'>
-        {grade ? (
-          <Button
-            key='retry'
-            size='lg'
-            variant='outline'
-            onClick={quiz.onRetry}
-          >
-            {QUIZ_TEXT.retry[locale]}
-          </Button>
-        ) : (
-          <Button key='submit' size='lg' onClick={quiz.onSubmit}>
-            {QUIZ_TEXT.submit[locale]}
-          </Button>
-        )}
-        <p className='tabular-nums'>{missingText(missing)}</p>
-        <p aria-live='polite' className='sr-only'>
-          {missingText(announced)}
-        </p>
-      </div>
+      <p className='font-medium tabular-nums not-empty:mt-10 sm:pl-14'>
+        {missing.length > 0
+          ? fillText(QUIZ_TEXT.missing[locale], { numbers: missing.join(', ') })
+          : null}
+      </p>
+      <QuizResult
+        grade={grade}
+        best={saved?.best ?? 0}
+        objectives={objectives}
+        locale={locale}
+        onRetry={quiz.onRetry}
+      />
     </>
   )
 }

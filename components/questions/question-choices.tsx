@@ -17,13 +17,17 @@ import {
 type QuestionChoicesProps = {
   question: ShownQuestion
   chosen: string[]
+  /** The last option needed brings the result, which the count says first. */
+  isInstant: boolean
   locale: Locale
   onChoose: (optionIds: string[]) => void
 }
 
+/** Options the reader can change until the answer is complete or submitted. */
 export const QuestionChoices = ({
   question,
   chosen,
+  isInstant,
   locale,
   onChoose,
 }: QuestionChoicesProps) => {
@@ -71,6 +75,7 @@ export const QuestionChoices = ({
       className='grid min-w-0 gap-2'
     >
       <p id={helpId} className='mb-1 tabular-nums'>
+        {isInstant ? `${QUESTION_TEXT.lastAnswers[locale]} ` : null}
         {fillText(QUESTION_TEXT.chosenCount[locale], {
           needed,
           chosen: chosen.length,

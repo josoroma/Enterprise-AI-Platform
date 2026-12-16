@@ -9,15 +9,15 @@ paths:
 ## Our own words
 
 - Use a source for scope and facts. Write the explanation, the example, the drawing and the question from scratch.
-- Do not copy or closely paraphrase AWS documentation, the Coursera course, AWS training or any book. Do not follow another course's order.
-- Never use, rebuild or ask for real exam questions. The AWS Certification Program Agreement makes them confidential.
+- Do not copy or closely paraphrase a company's documentation, its training, another course or any book. Do not follow another course's order.
+- Never use, rebuild or ask for real exam questions: whoever takes an exam agrees to keep them confidential. The sample questions of an official guide and those of practice sites are off limits too, and so are their invented companies.
 
-## Naming AWS
+## Naming a company
 
 - The course is independent, and `notice` says so on every course page.
-- Use AWS names in plain text to state facts. Use no AWS logo, icon, badge or certification mark, and nothing that suggests AWS endorses the course.
-- An AWS name never becomes part of a product or course name. Put our name first, then a relation: "AI foundations, a study course for the AWS Certified AI Practitioner exam".
-- Keep AWS names out of meta descriptions and keywords.
+- Use the names of companies and products (AWS, Anthropic, Claude) in plain text to state facts. Use no logo, icon, badge or certification mark of theirs, and nothing that suggests they endorse the course.
+- A company's or an exam's name is never the whole name of a course. Put our words first, then the relation: "AI foundations, a study course for the AWS Certified AI Practitioner exam", "AI architecture with Claude".
+- Keep those names out of meta descriptions and keywords. `PROVIDER_NAMES` in `lib/site/constants.ts` lists them for the tests.
 
 ## Every fact has a source
 
@@ -36,7 +36,8 @@ Cite with `[^source-id]` right after the sentence. The source is in `lib/content
 
 - Cite a page only after opening it and finding the fact there. Never invent an address, a date or a number. If it cannot be confirmed, leave it out.
 - Keep the title as the page gives it. Add `lang: 'es'` after it when it is in Spanish. A learning link has `lang` when both editions keep the same title. Screen readers need it to pronounce the title.
-- Prefer primary sources: the exam guide, AWS documentation, the original paper. Use a blog post only for something no primary page says.
+- Prefer primary sources: the exam guide, the product's documentation, the original paper. Use a blog post only for something no primary page says.
+- When the exam guide and today's documentation differ, teach the guide's answer first, then say in one sentence how the product works now. No question depends on which of the two the reader follows.
 - Say what a fact applies to. "4.7 characters per token" is one model, in English. It is not a property of tokens.
 - A page that returns 200 is not proof. AWS Skill Builder sends the same shell for addresses that do not exist, so open those links in a browser.
 

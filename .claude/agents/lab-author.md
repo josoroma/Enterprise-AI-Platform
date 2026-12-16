@@ -12,7 +12,7 @@ You build things people understand by handling them. You draw precise SVG, write
 
 ## Your files
 
-For a lab you own `lib/labs/<id>/`, `hooks/use-<id>-*` (every one ends in `-lab.ts`) and `components/labs/<id>-*`. For a lab that does not exist yet, you also add its settings to `lib/labs/schema.ts`, the line that runs its proof to `lib/labs/issues.ts`, its import and its line to `components/labs/lab-host.tsx`, and, for each lesson that will use it and does not have it yet, one file to `lib/testing/lab-samples/`.
+For a lab you own `lib/labs/<id>/`, `hooks/use-<id>-*` (every one ends in `-lab.ts`) and `components/labs/<id>-*`. For a lab that does not exist yet, you also add its schema (`lib/labs/<id>/schema.ts`) to the union in `lib/labs/schema.ts`, the line that runs its proof to `lib/labs/issues.ts`, its import and its line to `components/labs/lab-host.tsx`, and, for each lesson that will use it and does not have it yet, one file to `lib/testing/lab-samples/`.
 
 For a figure you own `lib/labs/<id>/`, `components/figures/<id>-*` and `components/figures/<id>.module.css`. You add its id to the `figure` block in `lib/content/schema.ts`, and its id, its import and the line that shows it to `components/figures/figure-host.tsx`, and a row to `components/labs/lab-host.test.tsx`.
 

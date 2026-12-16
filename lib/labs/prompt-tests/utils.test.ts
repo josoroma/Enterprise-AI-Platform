@@ -23,7 +23,7 @@ import {
   toggleCase,
 } from '@/lib/labs/prompt-tests/utils'
 import { allChoices, type Choices } from '@/lib/labs/rules'
-import type { When } from '@/lib/labs/schema'
+import type { When } from '@/lib/labs/settings'
 import { labSample } from '@/lib/testing/lab-sample'
 
 const chairs = labSample('prompt-tests', 'prompt-techniques')

@@ -7,7 +7,7 @@ import {
   onlyLowest,
   unmet,
 } from '@/lib/labs/rules'
-import type { When } from '@/lib/labs/schema'
+import type { When } from '@/lib/labs/settings'
 
 describe('holds', () => {
   it('needs every control it names in one of its states', () => {

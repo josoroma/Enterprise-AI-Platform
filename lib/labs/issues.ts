@@ -19,6 +19,22 @@ import { retentionTimelineIssues } from '@/lib/labs/retention-timeline/issues'
 import { thresholdMetricsIssues } from '@/lib/labs/threshold-metrics/issues'
 import { tokenSplitterIssues } from '@/lib/labs/token-splitter/issues'
 import { valueCalculatorIssues } from '@/lib/labs/value-calculator/issues'
+import { messageLoopIssues } from '@/lib/labs/message-loop/issues'
+import { researchTeamIssues } from '@/lib/labs/research-team/issues'
+import { toolCheckpointIssues } from '@/lib/labs/tool-checkpoint/issues'
+import { sessionTreeIssues } from '@/lib/labs/session-tree/issues'
+import { toolRouterIssues } from '@/lib/labs/tool-router/issues'
+import { errorReportIssues } from '@/lib/labs/error-report/issues'
+import { configScopeIssues } from '@/lib/labs/config-scope/issues'
+import { codeExplorerIssues } from '@/lib/labs/code-explorer/issues'
+import { contextWindowIssues } from '@/lib/labs/context-window/issues'
+import { commandRunIssues } from '@/lib/labs/command-run/issues'
+import { reviewFindingsIssues } from '@/lib/labs/review-findings/issues'
+import { schemaFormIssues } from '@/lib/labs/schema-form/issues'
+import { retryLoopIssues } from '@/lib/labs/retry-loop/issues'
+import { batchPlannerIssues } from '@/lib/labs/batch-planner/issues'
+import { reviewPassesIssues } from '@/lib/labs/review-passes/issues'
+import { confidenceReviewIssues } from '@/lib/labs/confidence-review/issues'
 import type { LabSpec } from '@/lib/labs/schema'
 
 /**
@@ -70,6 +86,38 @@ export const labIssues = (spec: LabSpec): string[] => {
       return tokenSplitterIssues(spec)
     case 'value-calculator':
       return valueCalculatorIssues(spec)
+    case 'message-loop':
+      return messageLoopIssues(spec)
+    case 'research-team':
+      return researchTeamIssues(spec)
+    case 'tool-checkpoint':
+      return toolCheckpointIssues(spec)
+    case 'session-tree':
+      return sessionTreeIssues(spec)
+    case 'tool-router':
+      return toolRouterIssues(spec)
+    case 'error-report':
+      return errorReportIssues(spec)
+    case 'config-scope':
+      return configScopeIssues(spec)
+    case 'code-explorer':
+      return codeExplorerIssues(spec)
+    case 'context-window':
+      return contextWindowIssues(spec)
+    case 'command-run':
+      return commandRunIssues(spec)
+    case 'review-findings':
+      return reviewFindingsIssues(spec)
+    case 'schema-form':
+      return schemaFormIssues(spec)
+    case 'retry-loop':
+      return retryLoopIssues(spec)
+    case 'batch-planner':
+      return batchPlannerIssues(spec)
+    case 'review-passes':
+      return reviewPassesIssues(spec)
+    case 'confidence-review':
+      return confidenceReviewIssues(spec)
     default:
       return []
   }

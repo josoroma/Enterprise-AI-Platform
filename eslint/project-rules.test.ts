@@ -87,6 +87,16 @@ describe('project rules', { timeout: 30_000 }, () => {
     ],
     [
       'checks-stay-out',
+      'hooks/use-one-thing-lab.ts',
+      "import { KeySchema } from '@/lib/labs/settings'\nexport const useOneThingLab = () => KeySchema",
+    ],
+    [
+      'checks-stay-out',
+      'lib/labs/one-thing/settings.ts',
+      "import { z } from 'zod'\nexport const NameSchema = z.string()",
+    ],
+    [
+      'checks-stay-out',
       'lib/content/utils.ts',
       "import { labIssues } from '@/lib/labs/issues'\nexport const issues = labIssues",
     ],
@@ -142,6 +152,14 @@ describe('project rules', { timeout: 30_000 }, () => {
     [
       'lib/labs/one-thing/issues.ts',
       "import { LabSpecSchema } from '@/lib/labs/schema'\nexport const isLab = (spec: unknown) => LabSpecSchema.safeParse(spec).success",
+    ],
+    [
+      'lib/labs/settings.ts',
+      "import { z } from 'zod'\nexport const KeySchema = z.string()",
+    ],
+    [
+      'lib/labs/one-thing/schema.ts',
+      "import { KeySchema } from '@/lib/labs/settings'\nexport const OneThingSpecSchema = KeySchema",
     ],
     ['hooks/use-thing.ts', 'export const useThing = () => Date.now()'],
     ['app/(es)/page.tsx', 'const Page = () => <p />\nexport default Page'],
